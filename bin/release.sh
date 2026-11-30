@@ -1,16 +1,44 @@
 #!/usr/bin/env bash
-# Prepares a release locally: checks, version bump, ZIP, annotated tag. Never pushes (publishing is a manual decision).
-# Usage: make release VERSION=0.2.0
+# Build the versioned ZIP and prepare a local release commit and tag.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${SWMAPS_RELEASE_VERSION:?usage: make release VERSION=x.y.z}"
-[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "VERSION must look like 1.2.3" >&2; exit 2; }
-cd "$ROOT"
-[[ -z "$(git status --porcelain)" ]] || { echo "Working tree is not clean: commit or stash first." >&2; exit 1; }
-make check
-sed -i "s/^ \* Version:.*/ * Version:           $VERSION/; s/define( 'SWMAPS_VERSION', '[^']*' )/define( 'SWMAPS_VERSION', '$VERSION' )/" sw-maps.php
-sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" apps/admin/package.json
-git commit -am "Release $VERSION" >/dev/null
+cd "$(dirname "$0")/.."
+VERSION="${SWMAPS_RELEASE_VERSION:?usage: make release VERSION=1.2.3}"
+git symbolic-ref --quiet HEAD >/dev/null
+[[ -z "$(git status --porcelain)" ]] || { echo "Commit or stash local changes first." >&2; exit 1; }
+if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+  echo "Tag $VERSION already exists." >&2
+  exit 1
+fi
+php <<'PHP'
+<?php
+declare(strict_types=1);
+
+use SWMaps\WordPress\Update\Manifest;
+
+require 'packages/wordpress/src/Update/Manifest.php';
+$version = getenv('SWMAPS_RELEASE_VERSION');
+$file = 'sw-maps.php';
+$source = file_get_contents($file);
+$header = '/^( \* Version:[ \t]+)([0-9.]+)$/m';
+$constant = "/^(define\( 'SWMAPS_VERSION', ')([0-9.]+)(' \);)$/m";
+if (!is_string($version) || !Manifest::valid_version($version) || !is_string($source)
+    || preg_match_all($header, $source, $headers) !== 1 || preg_match_all($constant, $source, $constants) !== 1
+    || $headers[2][0] !== $constants[2][0] || version_compare($version, $headers[2][0], '<')) {
+    fwrite(STDERR, "Invalid release version, inconsistent plugin headers, or downgrade.\n");
+    exit(1);
+}
+foreach ([$header, $constant] as $pattern) {
+    $source = preg_replace_callback($pattern, static fn (array $match): string => $match[1] . $version . ($match[3] ?? ''), $source);
+}
+if (file_put_contents($file, $source) !== strlen($source)) {
+    fwrite(STDERR, "Failed to write plugin version.\n");
+    exit(1);
+}
+PHP
+
 make dist
+if ! git diff --quiet -- sw-maps.php; then
+  git commit --only -m "Release $VERSION" -- sw-maps.php
+fi
 git tag -a "$VERSION" -m "SW Maps $VERSION"
-echo "Tag $VERSION created locally. Review, then: git push origin HEAD $VERSION and attach dist/sw-maps-$VERSION.zip to a GitHub release."
+echo "Local tag $VERSION is ready. Push the release commit and tag to trigger the signed release workflow."

@@ -1,5 +1,5 @@
 name: Release
-# Distribution is GitHub only: a pushed version tag builds the ZIP and attaches it to a GitHub release.
+# A stable tag builds and signs a draft before publishing.
 # The release workflow runs no test suite (tests run on pull requests).
 on:
   push:
@@ -9,28 +9,70 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   package:
     runs-on: ubuntu-latest
+    environment: plugin-releases
     steps:
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
     - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
       with:
         php-version: '8.2'
-        extensions: mbstring, zip
+        extensions: mbstring, zip, sodium
         tools: composer:v2
         coverage: none
     - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
       with:
         node-version-file: .nvmrc
-    - run: sudo apt-get update && sudo apt-get install -y gettext
     - run: composer install --prefer-dist --no-interaction --no-progress
-    - name: Version in the plugin file must match the tag
+    - name: Validate release identity and tag
       run: |
-        file_version="$(grep -m1 'Version:' sw-maps.php | awk '{print $NF}')"
-        [ "$file_version" = "${GITHUB_REF_NAME}" ] || { echo "sw-maps.php says $file_version, tag is ${GITHUB_REF_NAME}" >&2; exit 1; }
+        test "$GITHUB_REPOSITORY" = sw-wordpress/sw-maps
+        test "$GITHUB_REPOSITORY_ID" = 1472328761
+        php -r '
+          require "packages/wordpress/src/Update/Manifest.php";
+          exit(SWMaps\WordPress\Update\Manifest::valid_version($argv[1]) ? 0 : 1);
+        ' "$GITHUB_REF_NAME"
+        header="$(awk '/^ \* Version:/ { print $NF }' sw-maps.php)"
+        constant="$(sed -nE "s/^define\( 'SWMAPS_VERSION', '([^']+)' \);$/\1/p" sw-maps.php)"
+        test "$header" = "$GITHUB_REF_NAME"
+        test "$constant" = "$GITHUB_REF_NAME"
+    - name: Embed the public verification key
+      env:
+        SW_PLUGIN_RELEASE_SIGNING_KEY: ${{ secrets.SW_PLUGIN_RELEASE_SIGNING_KEY }}
+        SW_PLUGIN_RELEASE_KEY_ID: ${{ vars.SW_PLUGIN_RELEASE_KEY_ID }}
+      run: php bin/release-manifest.php public-key packages/wordpress/src/Update/Config/trusted-keys.php
     - run: make dist
-    - name: Publish the GitHub release
+    - name: Check that the ZIP contains the full public keyring
+      run: |
+        unzip -p "dist/sw-maps-$GITHUB_REF_NAME.zip" sw-maps/packages/wordpress/src/Update/Config/trusted-keys.php |
+          cmp packages/wordpress/src/Update/Config/trusted-keys.php -
+    - name: Create a draft and upload the ZIP
       env:
         GH_TOKEN: ${{ github.token }}
-      run: gh release create "${GITHUB_REF_NAME}" dist/sw-maps-*.zip --title "SW Maps ${GITHUB_REF_NAME}" --notes-file pages/Changelog.md
+      run: |
+        existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .id")"
+        if [ -n "$existing" ]; then
+          echo "A release for $GITHUB_REF_NAME already exists." >&2
+          exit 1
+        fi
+        gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "SW Maps $GITHUB_REF_NAME" --notes-file pages/Changelog.md
+        gh release upload "$GITHUB_REF_NAME" "dist/sw-maps-$GITHUB_REF_NAME.zip"
+        api_url="$(gh release view "$GITHUB_REF_NAME" --json apiUrl --jq .apiUrl)"
+        gh api "$api_url" > "$RUNNER_TEMP/sw-maps-release.json"
+    - name: Sign the uploaded asset identity
+      env:
+        SW_PLUGIN_RELEASE_SIGNING_KEY: ${{ secrets.SW_PLUGIN_RELEASE_SIGNING_KEY }}
+        SW_PLUGIN_RELEASE_KEY_ID: ${{ vars.SW_PLUGIN_RELEASE_KEY_ID }}
+      run: php bin/release-manifest.php sign "$RUNNER_TEMP/sw-maps-release.json" dist "$(git rev-parse HEAD)"
+    - name: Upload verification files and publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+        gh release upload "$GITHUB_REF_NAME" dist/sw-plugin-release.json dist/sw-plugin-release.json.sig
+        gh release edit "$GITHUB_REF_NAME" --draft=false

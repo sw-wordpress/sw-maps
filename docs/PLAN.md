@@ -372,7 +372,7 @@ Voraussetzungen auf der Entwicklungsmaschine: PHP >= 8.2 mit Sodium, Zip, mysqli
 - Release-ZIP enthält gebaute Admin-/Frontend-/Block-Assets und Runtime-Abhängigkeiten; kein Node.js oder Composer auf Zielhosting nötig.
 - Reproduzierbarer Build mit Lockfiles; Dependency-Audits und Lizenzhinweise.
 - PHP-gettext-Kataloge in `languages/`, SPA-Kataloge in `apps/admin/src/i18n/`, Frontend-/Block-Übersetzungen nach WP-Konvention. Deutsch und Englisch initial, weitere Sprachen gemäß BackupIt-Konvention; Parität automatisiert prüfen.
-- **Vertriebsweg: bis auf Weiteres ausschließlich GitHub** (Release-ZIP über GitHub Releases). Konzept für Updates (Update-Mechanismus) wird später separat festgelegt und ist nicht Teil dieses Plans.
+- **Vertriebsweg: bis auf Weiteres ausschließlich GitHub** (Release-ZIP über GitHub Releases). Verifizierte manuelle Updates sind in [GitHub-Updates](GITHUB-UPDATES.md) beschrieben.
 - Dokumentation in `docs/` und `pages/`: Installation, Karteneditor, Provider, Datenschutz, Importformate, API, Entwicklung und Fehlerbehebung.
 - `pages/Changelog.md` bei jeder Änderung unter Unreleased (Feature, Bugs, Other topics) aktualisieren.
 - `AGENTS.md`, `CODE-STYLE.md`, `TODO.md`, `DONE.md` nach Referenzstruktur anlegen; Tests und Coverage vor Abschluss ausführen und Ergebnis nennen.
@@ -421,7 +421,6 @@ Renderer, Basiskartenprovider und Geocoder sind getrennte Verträge. GeoJSON/WGS
 - SEO-Funktionen (strukturierte Daten, Standortseiten) sind nicht Aufgabe dieses Plugins.
 - Keine Revisionen und kein Locking von Karten; kein Batch-Speichern im Editor.
 - Keine Kreise als eigener Feature-Typ.
-- Update-Mechanismus: offen, wird später separat konzipiert.
 - Keine obligatorische Browser-Geolocation.
 - Keine beliebigen benutzerdefinierten Skripte in Karten oder Popups.
 - Konkrete Bibliotheken (OpenLayers-Version, PMTiles-Anbindung) vor Implementierung auf Lizenz, Wartung und Bundlegröße prüfen.

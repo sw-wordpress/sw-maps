@@ -17,5 +17,9 @@ make dist               # Release-ZIP
 ```
 Details: [docs/development.md](docs/development.md).
 
+## Release
+
+`make dist` baut und prüft das installierbare ZIP. `make release VERSION=1.2.3` bereitet einen lokalen Release-Tag vor. Einrichtung der Signierung, Veröffentlichung und Schlüsselrotation stehen in der [Betriebsanleitung](docs/GITHUB-UPDATES-BETRIEB.md).
+
 ## Lizenz
 GPL-2.0-or-later

@@ -3,8 +3,10 @@
 NPM ?= npm
 ADMIN_DIR := apps/admin
 RENDERER_DIR := packages/renderer-openlayers
+DIST_VERSION = $(shell awk '/^ \* Version:/ { print $$NF }' sw-maps.php)
+DIST_ZIP = dist/sw-maps-$(DIST_VERSION).zip
 
-# Usage: make release VERSION=0.2.0 (runs the checks, updates the version, builds the ZIP, tags locally; pushing stays manual).
+# Usage: make release VERSION=1.2.3 (builds the ZIP and tags locally; pushing stays manual).
 .PHONY: release
 release: export SWMAPS_RELEASE_VERSION = $(VERSION)
 release:
@@ -21,8 +23,8 @@ build:
 dist:
 	composer validate --strict
 	bash bin/build-zip.sh "$(CURDIR)/dist"
-	bash bin/verify-zip.sh "$$(ls dist/sw-maps-*.zip)" "sw-maps-$$(grep -m1 'Version:' sw-maps.php | awk '{print $$NF}').zip"
-	@echo "Dist file: $$(ls dist/sw-maps-*.zip)"
+	bash bin/verify-zip.sh "$(DIST_ZIP)" "$(notdir $(DIST_ZIP))"
+	@echo "Dist file: $(DIST_ZIP)"
 
 # All quality gates (PHP and JS/TS separately, strict > 80 % line coverage each).
 .PHONY: check
