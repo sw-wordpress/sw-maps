@@ -10,7 +10,7 @@ Die GitHub-Updateversorgung steht erst nach Einrichtung des Vertrauensankers und
 
 Diese Befehle sind für Bash/Zsh auf dem lokalen Entwicklungs-/Release-Rechner mit PHP und Sodium gedacht, nicht für den produktiven WordPress-Webserver. Der Checkout liegt hier unter `/var/www/html/wordpress_dev/wp-content/plugins/sw-maps`. Private Dateien landen ausschließlich unter `$HOME/.local/share/sw-maps-release-keys`, außerhalb dieses Checkouts und Webroots. Diesen Ordner separat verschlüsselt sichern; er gehört nicht in Git, Release-ZIPs oder öffentlich synchronisierte Ordner. Die Befehle wurden isoliert mit Wegwerfschlüsseln und einem GitHub-CLI-Testdouble geprüft.
 
-**1. Einmalig Schlüssel erzeugen.** Der Block verweigert einen bereits vorhandenen Schlüsselordner, damit ein erneutes Einfügen keinen bestehenden Schlüssel ersetzt. Die Key-ID ist eine öffentliche Kennung; beim späteren Schlüsselwechsel eine neue Kennung und einen neuen Ordner verwenden.
+**1. Einmalig Schlüssel erzeugen.** Der Block verweigert einen bereits vorhandenen Schlüsselordner, damit ein erneutes Einfügen keinen bestehenden Schlüssel ersetzt. Der Block leitet die öffentliche Key-ID aus dem neu erzeugten Public Key ab. Für einen späteren Schlüsselwechsel einen neuen Ablageordner verwenden.
 
 ```bash
 (
@@ -30,10 +30,10 @@ if (!$dir || file_exists($dir) || is_link($dir)) {
 if (!mkdir($dir, 0700, true)) {
     throw new RuntimeException('Schlüsselordner konnte nicht angelegt werden.');
 }
-$id = 'sw-maps-release-1';
 $pair = sodium_crypto_sign_keypair();
 $secret = sodium_crypto_sign_secretkey($pair);
 $public = sodium_crypto_sign_publickey($pair);
+$id = 'sw-maps-release-' . substr(hash('sha256', $public), 0, 24);
 $files = [
     'signing-key.base64' => base64_encode($secret) . "\n",
     'public-keys.php' => "<?php\nreturn " . var_export([$id => base64_encode($public)], true) . ";\n",

@@ -36,6 +36,7 @@
 
 ### Bugs
 
+- Die Schlüsselanleitung vergibt für neu erzeugte SW-Maps-Schlüssel eine aus dem öffentlichen Schlüssel abgeleitete Key-ID.
 - Serveranfragen bleiben bei der geprüften IP-Adresse. IPv4-gemappte IPv6-Adressen werden vor der Netzprüfung normalisiert. Gültige DNS-Namen werden von numerischen IP-Schreibweisen unterschieden.
 - Dichte Polygonringe bleiben in der Kartenausgabe gültig.
 - Das Geocoding-Rate-Limit bleibt auch bei gleichzeitigen Anfragen wirksam.

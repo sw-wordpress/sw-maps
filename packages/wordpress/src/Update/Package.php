@@ -78,7 +78,7 @@ final class Package {
 				throw new RuntimeException( 'Unsafe ZIP path or file type.' );
 			}
 			foreach ( $parts as $part ) {
-				if ( preg_match( '/[^A-Za-z0-9._@+ -]|[ .]$/D', $part ) || preg_match( '/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i', $part ) ) {
+				if ( preg_match( '/(?:[^A-Za-z0-9._@+ -]|[ .]$)/D', $part ) || preg_match( '/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i', $part ) ) {
 					throw new RuntimeException( 'Unsafe ZIP path component.' );
 				}
 			}
