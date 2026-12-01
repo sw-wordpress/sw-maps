@@ -25,6 +25,7 @@ final class GeoJsonImporter implements ImporterInterface
         if (!is_array($data) || !isset($data['type']) || !is_string($data['type'])) {
             throw new ImportException(ImportException::MALFORMED, 'The file is not a GeoJSON object.');
         }
+        $filter = array_key_exists('property_filter', $options) ? GeoJsonProperties::filter($options['property_filter']) : [];
         $collector = new ParseCollector($limits);
         $index = 0;
         if ($data['type'] === 'FeatureCollection') {
@@ -33,21 +34,30 @@ final class GeoJsonImporter implements ImporterInterface
                 throw new ImportException(ImportException::MALFORMED, 'The FeatureCollection has no features list.');
             }
             foreach ($features as $item) {
-                $this->feature($item, ++$index, $collector);
+                $this->feature($item, ++$index, $collector, $filter);
             }
         } elseif ($data['type'] === 'Feature') {
-            $this->feature($data, ++$index, $collector);
-        } else {
+            $this->feature($data, ++$index, $collector, $filter);
+        } elseif ($filter === []) {
             $this->geometry($data, [], ++$index, $collector);
+        } else {
+            $collector->exclude();
         }
 
         return $collector->result();
     }
 
-    private function feature(mixed $item, int $index, ParseCollector $collector): void
+    /** @param array<string, string|int|float|bool|null> $filter */
+    private function feature(mixed $item, int $index, ParseCollector $collector, array $filter): void
     {
         if (!is_array($item) || ($item['type'] ?? null) !== 'Feature') {
             $collector->error($index, 'not_a_feature', 'Entry is not a GeoJSON Feature.');
+
+            return;
+        }
+        $properties = is_array($item['properties'] ?? null) ? $item['properties'] : [];
+        if (!GeoJsonProperties::matches($properties, $filter)) {
+            $collector->exclude();
 
             return;
         }
@@ -57,18 +67,19 @@ final class GeoJsonImporter implements ImporterInterface
 
             return;
         }
-        $attributes = $this->attributes($item['properties'] ?? null);
+        $attributes = $this->attributes($properties);
         if (isset($item['id']) && (is_string($item['id']) || is_int($item['id'])) && !isset($attributes['id'])) {
             $attributes['id'] = (string) $item['id'];
         }
-        $this->geometry($geometry, $attributes, $index, $collector);
+        $this->geometry($geometry, $attributes, $index, $collector, sourceProperties: $properties);
     }
 
     /**
      * @param array<mixed> $geometry
      * @param array<string, string> $attributes
+     * @param array<mixed> $sourceProperties
      */
-    private function geometry(array $geometry, array $attributes, int $index, ParseCollector $collector, int &$part = 0): void
+    private function geometry(array $geometry, array $attributes, int $index, ParseCollector $collector, int &$part = 0, array $sourceProperties = []): void
     {
         if (($geometry['type'] ?? null) === 'GeometryCollection') {
             $members = $geometry['geometries'] ?? null;
@@ -83,25 +94,25 @@ final class GeoJsonImporter implements ImporterInterface
                     $collector->error($index, 'collection_nested', 'Nested GeometryCollections are not supported.');
                     continue;
                 }
-                $this->geometry($member, $attributes, $index, $collector, $part);
+                $this->geometry($member, $attributes, $index, $collector, $part, $sourceProperties);
             }
 
             return;
         }
         try {
-            $collector->add(Geometry::fromArray($geometry), $attributes, $index, $part++);
+            $collector->add(Geometry::fromArray($geometry), $attributes, $index, $part++, $sourceProperties);
         } catch (InvalidGeometryException $e) {
             $collector->error($index, 'geometry_invalid', $e->getMessage());
         }
     }
 
-    /** @return array<string, string> scalar properties only; nested values are dropped */
-    private function attributes(mixed $properties): array
+    /**
+     * @param array<mixed> $properties
+     * @return array<string, string> scalar properties only; nested values are dropped
+     */
+    private function attributes(array $properties): array
     {
         $out = [];
-        if (!is_array($properties)) {
-            return $out;
-        }
         foreach ($properties as $key => $value) {
             if (is_string($value) || is_int($value) || is_float($value)) {
                 $out[(string) $key] = (string) $value;

@@ -91,6 +91,23 @@ describe('buildFilterBar', () => {
 });
 
 describe('category styling', () => {
+  it('falls back to the layer marker icon and colour for a marker without an override', () => {
+    const base = feature(1).properties;
+    const layer = { color: '#123456', icon: 'builtin:home' };
+    const inherited = decodeURIComponent(resolveIcon(base, {}, layer, { icon: '' }).src);
+    expect(inherited).toContain('#123456');
+    expect(inherited).toContain('M12 5.5l5 4.2');
+    const category = decodeURIComponent(resolveIcon(base, {}, layer, { icon: 'builtin:flag' }).src);
+    expect(category).toContain('M9.5 5v9');
+    const featureIcon = decodeURIComponent(
+      resolveIcon({ ...base, icon: 'builtin:star' }, {}, layer).src,
+    );
+    expect(featureIcon).toContain('M12 5l1.9');
+    expect(
+      decodeURIComponent(resolveIcon(base, {}, { icon: 'builtin:constructor' }).src),
+    ).toContain('<circle');
+  });
+
   it('uses the category colour and icon unless the feature chooses its own', () => {
     const base = feature(1).properties;
     const withCategory = decodeURIComponent(

@@ -19,13 +19,17 @@ final class ParseCollector
     private array $columns = [];
     private int $errorCount = 0;
     private int $coordinates = 0;
+    private int $filteredOut = 0;
 
     public function __construct(private readonly ImportLimits $limits)
     {
     }
 
-    /** @param array<string, string> $attributes */
-    public function add(Geometry $geometry, array $attributes, int $index, int $part = 0): void
+    /**
+     * @param array<string, string> $attributes
+     * @param array<mixed> $sourceProperties
+     */
+    public function add(Geometry $geometry, array $attributes, int $index, int $part = 0, array $sourceProperties = []): void
     {
         if (count($this->features) >= $this->limits->maxFeatures) {
             throw new ImportException(ImportException::TOO_MANY_FEATURES, sprintf('The file contains more than %d features.', $this->limits->maxFeatures));
@@ -37,7 +41,7 @@ final class ParseCollector
         foreach (array_keys($attributes) as $name) {
             $this->columns[(string) $name] = true;
         }
-        $this->features[] = new ParsedFeature($geometry, $attributes, $index, $part);
+        $this->features[] = new ParsedFeature($geometry, $attributes, $index, $part, $sourceProperties);
     }
 
     /** @param array<string, string> $params */
@@ -57,9 +61,14 @@ final class ParseCollector
         }
     }
 
+    public function exclude(): void
+    {
+        ++$this->filteredOut;
+    }
+
     public function result(): ParseResult
     {
-        return new ParseResult($this->features, $this->errors, $this->warnings, array_map('strval', array_keys($this->columns)), $this->errorCount);
+        return new ParseResult($this->features, $this->errors, $this->warnings, array_map('strval', array_keys($this->columns)), $this->errorCount, $this->filteredOut);
     }
 
     public static function guardSize(string $content, ImportLimits $limits): void

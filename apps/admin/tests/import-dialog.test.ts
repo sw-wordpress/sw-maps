@@ -18,8 +18,11 @@ const click = async (selector: string) => {
   await flushPromises();
 };
 
-async function open(layers = [makeLayer({ id: 10, title: 'Layer 1' })]) {
-  const w = await mountView(ImportDialog, { modelValue: false, mapId: 1, layers });
+async function open(
+  layers = [makeLayer({ id: 10, title: 'Layer 1' })],
+  targetLayerId: number | null = null,
+) {
+  const w = await mountView(ImportDialog, { modelValue: false, mapId: 1, layers, targetLayerId });
   await w.setProps({ modelValue: true });
   await flushPromises();
   return w;
@@ -90,6 +93,68 @@ describe('ImportDialog', () => {
     });
     expect(notifier.success).toHaveBeenCalledWith('2 locations imported.');
     expect(w.emitted('imported')?.[0]).toEqual([12]);
+  });
+
+  it('starts in append mode for a chosen layer and resets to a new layer from the main entry', async () => {
+    const layers = [makeLayer({ id: 10 }), makeLayer({ id: 11, title: 'Destinations' })];
+    const w = await open(layers, 11);
+    await pick(w, 'places.geojson', '{"type":"FeatureCollection","features":[]}');
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[0]?.[0]).toMatchObject({
+      format: 'geojson',
+      mode: 'append',
+      layer_id: 11,
+      dry_run: true,
+    });
+    await w.setProps({ modelValue: false });
+    await w.setProps({ targetLayerId: null, modelValue: true });
+    await pick(w, 'places.geojson', '{"type":"FeatureCollection","features":[]}');
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[1]?.[0]).toMatchObject({
+      mode: 'new_layer',
+      layer_title: 'places',
+    });
+  });
+
+  it('previews the filter matches and resolved name and rechecks edited options', async () => {
+    const w = await open();
+    await pick(w, 'lamps.geojson', '{}');
+    await click('[data-test=layer-title-help-toggle]');
+    expect(el('[data-test=layer-title-help]')?.textContent).toContain('{lamp_type}');
+
+    function change(test: string, value: string) {
+      w.findAllComponents({ name: 'QInput' })
+        .find((input) => input.vm.$attrs['data-test'] === test)!
+        .vm.$emit('update:modelValue', value);
+    }
+    const filter = '{"properties.lamp_type":"christmas_star"}';
+    change('property-filter', filter);
+    change('layer-title', 'Lights – {lamp_type}');
+    await flushPromises();
+
+    const preview = report({ created: 1, filtered_out: 2, layer_title: 'Lights – christmas_star' });
+    api.imports.run.mockResolvedValueOnce(preview as never);
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[0]?.[0]).toMatchObject({
+      dry_run: true,
+      property_filter: filter,
+      layer_title_template: 'Lights – {lamp_type}',
+    });
+    expect(el('[data-test=resolved-layer]')?.textContent).toContain('Lights – christmas_star');
+    expect(el('[data-test=summary]')?.textContent).toContain('2 filtered out');
+    expect(el('[data-test=run]')?.hasAttribute('disabled')).toBe(false);
+
+    change('property-filter', '{"lamp_type":"round"}');
+    await flushPromises();
+    expect(el('[data-test=resolved-layer]')).toBeNull();
+    expect(el('[data-test=run]')?.hasAttribute('disabled')).toBe(true);
+    const error = new ApiError('swmap_import_rejected', 'Invalid layer title', 422);
+    error.reason = 'layer_title_multiple_values';
+    api.imports.run.mockRejectedValueOnce(error);
+    await click('[data-test=check]');
+    expect(el('[data-test=failure]')?.textContent).toContain(
+      'Narrow the filter or use a fixed name.',
+    );
   });
 
   it('sends explicit longitude and latitude columns for CSV only when given', async () => {

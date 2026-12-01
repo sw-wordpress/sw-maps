@@ -126,6 +126,7 @@ const de: Messages = {
     moveUp: 'Layer nach oben',
     moveDown: 'Layer nach unten',
     layerSettings: 'Layer-Einstellungen',
+    layerMarkerIcon: 'Standard-Markersymbol',
     layerMinZoom: 'Sichtbar ab Zoom',
     layerMaxZoom: 'Sichtbar bis Zoom',
     visible: 'Sichtbar',
@@ -150,10 +151,24 @@ const de: Messages = {
     mode: 'Modus',
     modeNew: 'Neuer Layer',
     modeAppend: 'Zu Layer hinzufügen',
+    intoLayer: 'In Layer importieren',
     modeUpsert: 'Per externer ID aktualisieren',
     modeReplace: 'Layerinhalt ersetzen',
     targetLayer: 'Layer',
     layerName: 'Layername',
+    sourceAndTarget: 'Datei und Ziel',
+    preview: 'Importvorschau',
+    previewPending: 'Wähle eine Datei und klicke auf „Prüfen“, um die Vorschau zu sehen.',
+    noPreviewRows: 'Keine Einträge für den Import.',
+    morePreviewRows: '+ {n} weitere Einträge',
+    filteredOut: '{n} ausgefiltert',
+    propertyFilter: 'Eigenschaften filtern (JSON, optional)',
+    propertyFilterHelp:
+      'Nur Einträge übernehmen, bei denen alle angegebenen Eigenschaften und Werte passen. Beispiel',
+    layerNameHelpLabel: 'Hilfe zu Variablen im Layernamen',
+    layerNameExample: 'Laternen – {placeholder}',
+    layerNameHelp:
+      'Setze einen Eigenschaftsnamen in geschweifte Klammern, zum Beispiel „{example}“. Alle Treffer müssen denselben Layernamen ergeben.',
     check: 'Prüfen',
     run: 'Importieren',
     extraColumns: 'Spalten als Zusatzfelder',
@@ -202,6 +217,15 @@ const de: Messages = {
       forbidden: 'Die Datei enthält unzulässige XML-Deklarationen.',
       unsupported: 'Dieser Dateityp wird nicht unterstützt.',
       invalid_option: 'Prüfe Trennzeichen, Dezimaltrenner und Spalten.',
+      invalid_property_filter:
+        'Gib ein gültiges JSON-Objekt mit bis zu 20 Eigenschaftspfaden und einfachen Werten ein. Dieser Filter gilt für GeoJSON.',
+      invalid_layer_template:
+        'Verwende einen Eigenschaftsnamen in geschweiften Klammern, etwa {example}.',
+      layer_title_missing_property:
+        'Mindestens einem Treffer fehlt ein nutzbarer Wert für den Layernamen. Prüfe den Eigenschaftsnamen oder passe den Filter an.',
+      layer_title_multiple_values:
+        'Die Treffer ergeben verschiedene Layernamen. Grenze die Treffer mit dem Filter ein oder verwende einen festen Namen.',
+      invalid_resolved_layer_title: 'Der aufgelöste Layername muss 1 bis 200 Zeichen lang sein.',
     },
   },
   geocoding: {
