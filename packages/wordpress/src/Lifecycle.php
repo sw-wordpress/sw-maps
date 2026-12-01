@@ -12,6 +12,7 @@ namespace SWMaps\WordPress;
 use SWMaps\Core\Geocoding\NominatimGeocoder;
 use SWMaps\WordPress\Persistence\OptionRateLimiter;
 use SWMaps\WordPress\Persistence\Schema;
+use SWMaps\WordPress\Update\Provider;
 
 final class Lifecycle {
 
@@ -33,7 +34,8 @@ final class Lifecycle {
 	}
 
 	public static function deactivate(): void {
-		// Data is intentionally kept.
+		Provider::deactivate();
+		// Map data is intentionally kept.
 		flush_rewrite_rules( false );
 	}
 
@@ -53,6 +55,7 @@ final class Lifecycle {
 	}
 
 	public static function uninstall(): void {
+		Provider::uninstall();
 		if ( is_multisite() ) {
 			foreach ( get_sites(
 				array(

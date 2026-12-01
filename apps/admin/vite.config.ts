@@ -84,7 +84,8 @@ export default defineConfig({
       provider: 'v8',
       // All productive sources, including files no test imports. The strict > 80 % gate is enforced by
       // scripts/check-coverage.mjs, because Vitest thresholds accept exactly 80 %.
-      include: ['src/**/*.{ts,vue}'],
+      allowExternal: true,
+      include: ['src/**/*.{ts,vue}', '../../assets/js/swmaps-updates.js'],
       exclude: ['src/**/*.d.ts'],
       reporter: ['text-summary', 'json-summary', ['lcov', { projectRoot: '../..' }]],
       reportsDirectory: 'coverage',

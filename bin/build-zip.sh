@@ -2,8 +2,7 @@
 # Builds an installable WordPress plugin ZIP: production Composer dependencies + compiled admin and frontend bundles.
 # Usage: bin/build-zip.sh [output-dir]   (needs composer, node/npm, rsync and zip on the BUILD machine only; Docker only
 # when runtime Composer packages exist and must be prefixed with Mozart).
-# The bundles are always rebuilt from the current sources, so a release never ships stale assets. Like CI it builds from
-# the committed state: untracked files are never shipped, uncommitted changes to tracked files are.
+# The bundles are rebuilt from source. Only explicitly listed runtime paths are packaged.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,46 +20,10 @@ node "$ROOT/bin/check-bundle-size.mjs"
 
 echo ">> assembling plugin tree"
 mkdir -p "$STAGE/$NAME"
-UNTRACKED="$STAGE/untracked.txt"
-if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  git -C "$ROOT" ls-files --others --exclude-standard | sed 's|^|/|' > "$UNTRACKED"
-else
-  : > "$UNTRACKED"
-fi
-rsync -a --exclude-from="$UNTRACKED" --exclude-from=- "$ROOT/" "$STAGE/$NAME/" <<'EXCLUDES'
-.git
-.gitignore
-.editorconfig
-.nvmrc
-.phpunit.cache
-.phpstan.cache
-.phpcs*.cache
-/vendor
-/vendor-prefixed
-/.github
-/node_modules
-/pages
-/apps
-/e2e
-/tests
-/coverage
-/.scannerwork
-/sonar-project.properties
-/dist
-/build
-/bin
-/docs
-/packages/map-contracts
-/packages/renderer-openlayers
-phpunit.xml.dist
-/phpstan.neon*
-phpcs*.xml.dist
-CODE-STYLE.md
-TODO.md
-DONE.md
-AGENTS.md
-composer.lock
-EXCLUDES
+cd "$ROOT"
+# Include only runtime trees and entry points. Build outputs are regenerated above.
+rsync -aR LICENSE README.md sw-maps.php uninstall.php assets/admin assets/frontend \
+  assets/js/swmaps-updates.js blocks languages packages/core/src packages/wordpress/src "$STAGE/$NAME/"
 
 for font in inter jetbrains-mono; do
   cp "$ROOT/apps/admin/node_modules/@fontsource-variable/$font/LICENSE" "$STAGE/$NAME/assets/admin/LICENSE-$font.txt"
@@ -78,6 +41,11 @@ else
   echo ">> no runtime Composer packages: shipping the optimized autoloader only"
 fi
 rm -f "$STAGE/$NAME/composer.json" "$STAGE/$NAME/composer.lock"
+
+if [[ -n "$(find "$STAGE/$NAME" -type l -print -quit)" ]]; then
+  echo "Release tree contains a symbolic link." >&2
+  exit 1
+fi
 
 mkdir -p "$OUT"
 VERSION="$(grep -m1 "Version:" "$ROOT/sw-maps.php" | awk '{print $NF}')"

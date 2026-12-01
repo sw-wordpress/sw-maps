@@ -4,6 +4,8 @@
 
 ### Feature
 
+- Verifizierte GitHub-Updates für SW Maps mit Prüfschaltfläche, Status und manueller Installation in der WordPress-Pluginverwaltung.
+
 - Karten, Layer und Standorte (Marker, Linien, Flächen) mit eigenen Tabellen, versionierten und multisitefähigen Schema-Migrationen, Löschregeln und Capabilities je Aufgabe.
 - REST-API `sw-maps/v1` für Karten, Layer, Standorte, Anbieter, Einstellungen und Systemstatus (objektbezogene Prüfung, Pagination, stabile Fehlercodes).
 - Karteneditor (Vue 3, Quasar, OpenLayers): Marker per Klick, Ziehen und Koordinaten, Linien/Flächen zeichnen, Layer, Startansicht, Vorschau Desktop/Mobil, explizites Speichern, Undo/Redo, Warnung bei ungespeicherten Änderungen, Medien-Symbole und -Bilder.
@@ -34,6 +36,7 @@
 
 ### Bugs
 
+- Die Schlüsselanleitung vergibt für neu erzeugte SW-Maps-Schlüssel eine aus dem öffentlichen Schlüssel abgeleitete Key-ID.
 - Serveranfragen bleiben bei der geprüften IP-Adresse. IPv4-gemappte IPv6-Adressen werden vor der Netzprüfung normalisiert. Gültige DNS-Namen werden von numerischen IP-Schreibweisen unterschieden.
 - Dichte Polygonringe bleiben in der Kartenausgabe gültig.
 - Das Geocoding-Rate-Limit bleibt auch bei gleichzeitigen Anfragen wirksam.

@@ -234,12 +234,166 @@ msgstr ""
 msgid "The tile server is not reachable."
 msgstr ""
 
+#: packages/wordpress/src/Update/Manifest.php:62
+msgid "Release verification failed. The release was not accepted."
+msgstr ""
+
+#: packages/wordpress/src/Update/Package.php:31
+msgid "ZIP size or SHA-256 does not match, or ZIP verification is unavailable."
+msgstr ""
+
+#: packages/wordpress/src/Update/Package.php:35
+msgid "Invalid ZIP archive."
+msgstr ""
+
+#: packages/wordpress/src/Update/Package.php:41
+msgid "The update package failed the safety checks."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:67
+msgid "Manual updates only"
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:87
+msgid "GitHub installation is only allowed manually in the WordPress backend."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:91
+msgid "Automatic GitHub installation is blocked."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:109
+msgid "No valid manual WordPress update request."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:211
+msgid "Signed GitHub release. Install only manually through WordPress."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:214
+msgid "No verified release information is available."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:230
+msgid "Check for updates now"
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:245
+msgid "No verified update check yet."
+msgstr ""
+
+#. translators: %s: time span, e.g. "2 hours"
+#: packages/wordpress/src/Update/Provider.php:248
+#, php-format
+msgid "Last verified check: %s ago."
+msgstr ""
+
+#. translators: %s: error message
+#: packages/wordpress/src/Update/Provider.php:252
+#, php-format
+msgid "Last error: %s"
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:264
+msgid "The update check requires a POST request."
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:297
+msgid "Checking signed releases …"
+msgstr ""
+
+#: packages/wordpress/src/Update/Provider.php:298
+msgid "GitHub could not be reached. Please try again later."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:47
+msgid "GitHub updates require a public release key, Sodium and ZipArchive."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:67
+msgid "Update checks are only allowed in an authorised backend session."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:74
+msgid "An update check is already running."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:80
+msgid "The last update check is still within the check interval."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:95
+msgid "Signed release verified. Reload the plugin list to see available updates."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:97
+msgid "Invalid release response."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:106
+msgid "The update check could not save its result. Please try again later."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:121
+msgid "No valid stable release response."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:130
+msgid "Release manifest or signature is missing."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:146
+msgid "An already verified newer version must not be rolled back."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:168
+msgid "Please check for updates again before installing."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:175
+msgid "Outdated release offer."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:196
+msgid "Package, version or system requirements do not match."
+msgstr ""
+
+#: packages/wordpress/src/Update/Service.php:202
+msgid "Temporary update file unavailable."
+msgstr ""
+
+#: packages/wordpress/src/Update/Transport.php:27
+msgid "Update address not allowed."
+msgstr ""
+
+#: packages/wordpress/src/Update/Transport.php:49
+msgid "GitHub could not be reached."
+msgstr ""
+
+#: packages/wordpress/src/Update/Transport.php:55
+msgid "Invalid redirect."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: packages/wordpress/src/Update/Transport.php:62
+#, php-format
+msgid "GitHub responded with HTTP %d."
+msgstr ""
+
+#: packages/wordpress/src/Update/Transport.php:70
+msgid "The update response exceeds the size limit."
+msgstr ""
+
+#: packages/wordpress/src/Update/Transport.php:74
+msgid "Too many update redirects."
+msgstr ""
+
 #. translators: 1: required PHP version, 2: current PHP version
-#: sw-maps.php:36
+#: sw-maps.php:37
 #, php-format
 msgid "SW Maps requires PHP %1$s or newer. You are running PHP %2$s."
 msgstr ""
 
-#: sw-maps.php:59
+#: sw-maps.php:60
 msgid "SW Maps: the vendor directory is missing. Install the release package or run \"composer install\"."
 msgstr ""

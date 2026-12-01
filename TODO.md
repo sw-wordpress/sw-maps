@@ -23,6 +23,5 @@ Task-IDs sind stabil. Jede Aufgabe liefert Tests, i18n (de/en), Dokumentation un
 
 ## Offen / separat zu klären
 
-- [ ] X-01: Update-Mechanismus für GitHub-Releases konzipieren (eigener Prompt; Muster aus BackupIt/Gallery: signierte Manifeste, Ed25519) – bewusst nicht Teil dieses Plans
 - [ ] X-02: Native-Speaker-Review der Übersetzungen
 - [ ] X-03: Nach 1.0: Auswahl aus [docs/BACKLOG.md](docs/BACKLOG.md) (Google-Adapter, Routing, Standortportal, …) neu priorisieren
