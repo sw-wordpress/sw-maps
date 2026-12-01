@@ -19,6 +19,12 @@ Für eine GeoJSON-Datei mit Punkten an der gewünschten Markerliste **In Layer i
 
 Über **Import** in der Kopfzeile des Editors (Recht *Importe ausführen*; ungespeicherte Änderungen vorher speichern): GeoJSON, GPX 1.0/1.1, CSV (Trennzeichen und Dezimaltrenner wählen). *Prüfen* zeigt Anzahl, Vorschau, Feldzuordnung, Hinweise und ungültige Einträge, ohne zu schreiben. Modi: neuer Layer, zu Layer hinzufügen, per externer ID aktualisieren (Bild und Symbol bleiben), Layerinhalt ersetzen (mit Bestätigung). Ungültige Einträge verhindern den Import, außer sie werden ausdrücklich übersprungen. Bilder und Symbole werden nicht importiert. Grenzen: 5 MiB, „Standorte pro Layer“ aus den Einstellungen, 200 000 Koordinaten; XML ohne DOCTYPE/Entities.
 
+### GeoJSON nach Eigenschaften filtern
+
+Trage unter **Eigenschaften filtern** ein JSON-Objekt ein, etwa `{"properties.lamp_type":"christmas_star"}`. Mehrere Angaben müssen alle passen. Auch Zahlen, Wahrheitswerte und `null` sind möglich. Eine fehlende Eigenschaft erfüllt den Filter nicht. Verschachtelte Werte erreichst du über Punkte, etwa `details.enabled`.
+
+Für einen neuen Layer kannst du Eigenschaften im Namen verwenden, zum Beispiel `Laternen – {lamp_type}`. Das Fragezeichen am Feld zeigt ein Beispiel. **Prüfen** zeigt den aufgelösten Namen, die ersten zehn importierbaren Einträge und die ausgefilterte Anzahl. Wenn Treffer verschiedene Layernamen ergeben oder ein Wert fehlt, grenze den Filter ein oder verwende einen festen Namen.
+
 ## Große Karten
 *Standorte für den sichtbaren Ausschnitt nachladen* (Kartenreiter) lädt nur den sichtbaren Bereich (öffentlicher Endpunkt, begrenzt, entprellt); die Standortliste entfällt dann. Lange Tracks werden für die Ausgabe vereinfacht; die gespeicherte Geometrie bleibt unverändert. *Nahe Marker gruppieren* schaltet das Clustering ab; Marker, die sich durch Zoomen nicht trennen lassen (gleiche Stelle), öffnen beim Klick eine Auswahlliste.
 

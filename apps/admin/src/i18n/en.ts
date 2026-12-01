@@ -152,6 +152,18 @@ export default {
     modeReplace: 'Replace layer content',
     targetLayer: 'Layer',
     layerName: 'Layer name',
+    sourceAndTarget: 'File and destination',
+    preview: 'Import preview',
+    previewPending: 'Choose a file and select Check to see the preview.',
+    noPreviewRows: 'No entries to import.',
+    morePreviewRows: '+ {n} more entries',
+    filteredOut: '{n} filtered out',
+    propertyFilter: 'Filter properties (JSON, optional)',
+    propertyFilterHelp: 'Keep entries that match every property and value. Example',
+    layerNameHelpLabel: 'Help with layer name variables',
+    layerNameExample: 'Lights – {placeholder}',
+    layerNameHelp:
+      'Put a property name in braces, for example “{example}”. All matches must resolve to the same layer name.',
     check: 'Check',
     run: 'Import',
     extraColumns: 'Columns as additional fields',
@@ -200,6 +212,14 @@ export default {
       forbidden: 'The file contains forbidden XML declarations.',
       unsupported: 'This file type is not supported.',
       invalid_option: 'Check the delimiter, decimal separator and columns.',
+      invalid_property_filter:
+        'Enter a valid JSON object with up to 20 property paths and simple values. This filter applies to GeoJSON.',
+      invalid_layer_template: 'Put a property name in braces, for example {example}.',
+      layer_title_missing_property:
+        'A match is missing a usable value for the layer name. Check the property name or adjust the filter.',
+      layer_title_multiple_values:
+        'The matches resolve to different layer names. Narrow the filter or use a fixed name.',
+      invalid_resolved_layer_title: 'The resolved layer name must contain 1 to 200 characters.',
     },
   },
   geocoding: {

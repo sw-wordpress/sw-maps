@@ -116,6 +116,47 @@ describe('ImportDialog', () => {
     });
   });
 
+  it('previews the filter matches and resolved name and rechecks edited options', async () => {
+    const w = await open();
+    await pick(w, 'lamps.geojson', '{}');
+    await click('[data-test=layer-title-help-toggle]');
+    expect(el('[data-test=layer-title-help]')?.textContent).toContain('{lamp_type}');
+
+    function change(test: string, value: string) {
+      w.findAllComponents({ name: 'QInput' })
+        .find((input) => input.vm.$attrs['data-test'] === test)!
+        .vm.$emit('update:modelValue', value);
+    }
+    const filter = '{"properties.lamp_type":"christmas_star"}';
+    change('property-filter', filter);
+    change('layer-title', 'Lights – {lamp_type}');
+    await flushPromises();
+
+    const preview = report({ created: 1, filtered_out: 2, layer_title: 'Lights – christmas_star' });
+    api.imports.run.mockResolvedValueOnce(preview as never);
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[0]?.[0]).toMatchObject({
+      dry_run: true,
+      property_filter: filter,
+      layer_title_template: 'Lights – {lamp_type}',
+    });
+    expect(el('[data-test=resolved-layer]')?.textContent).toContain('Lights – christmas_star');
+    expect(el('[data-test=summary]')?.textContent).toContain('2 filtered out');
+    expect(el('[data-test=run]')?.hasAttribute('disabled')).toBe(false);
+
+    change('property-filter', '{"lamp_type":"round"}');
+    await flushPromises();
+    expect(el('[data-test=resolved-layer]')).toBeNull();
+    expect(el('[data-test=run]')?.hasAttribute('disabled')).toBe(true);
+    const error = new ApiError('swmap_import_rejected', 'Invalid layer title', 422);
+    error.reason = 'layer_title_multiple_values';
+    api.imports.run.mockRejectedValueOnce(error);
+    await click('[data-test=check]');
+    expect(el('[data-test=failure]')?.textContent).toContain(
+      'Narrow the filter or use a fixed name.',
+    );
+  });
+
   it('sends explicit longitude and latitude columns for CSV only when given', async () => {
     const w = await open();
     await pick(w, 'a.csv', 'a');

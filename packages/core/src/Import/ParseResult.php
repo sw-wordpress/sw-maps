@@ -17,7 +17,8 @@ final class ParseResult
         public readonly array $errors,
         public readonly array $warnings,
         public readonly array $columns,
-        public readonly int $errorCount
+        public readonly int $errorCount,
+        public readonly int $filteredOut = 0
     ) {
     }
 }

@@ -64,7 +64,15 @@ final class ImportService
             throw ValidationException::field('confirm_replace', 'Replacing the layer content must be confirmed.');
         }
 
-        $parsed = $this->importer($format)->parse($content, $this->limits, Input::object($input, 'options') ?? []);
+        $options = Input::object($input, 'options') ?? [];
+        if (array_key_exists('property_filter', $input)) {
+            if ($format !== 'geojson') {
+                throw new ImportException('invalid_property_filter', 'Property filters require GeoJSON.');
+            }
+            $options['property_filter'] = $input['property_filter'];
+        }
+        $template = $this->titleTemplate($input, $format, $mode);
+        $parsed = $this->importer($format)->parse($content, $this->limits, $options);
         $mapping = $this->mapping($input, $parsed->columns);
         $extra = $this->extraColumns($input, $parsed->columns);
         [$rows, $rowErrors, $rowWarnings] = $this->prepare($parsed, $mapping, $extra);
@@ -96,9 +104,12 @@ final class ImportService
             }
         }
         $base = ($layer !== null && $mode !== ImportMode::Replace && $mode !== ImportMode::NewLayer) ? $this->features->count($layer->id) : 0;
+        $title = $layer === null ? $this->layerTitle($input, $template, $parsed, $rows) : $layer->title;
         $report = [
             'mode' => $mode->value,
             'layer_id' => $layer?->id,
+            'layer_title' => $title,
+            'filtered_out' => $parsed->filteredOut,
             'total' => count($parsed->features) + $parsed->errorCount,
             'created' => $creates,
             'updated' => $updates,
@@ -128,8 +139,8 @@ final class ImportService
             throw new ValidationException(['file' => 'The file contains nothing to import.']);
         }
 
-        $layerId = $this->tx->run(function () use ($mapId, $mode, $layer, $rows, $existing, $input): int {
-            $target = $layer ?? $this->createLayer($mapId, $input);
+        $layerId = $this->tx->run(function () use ($mapId, $mode, $layer, $rows, $existing, $title): int {
+            $target = $layer ?? $this->createLayer($mapId, $title ?? 'Import');
             if ($mode === ImportMode::Replace) {
                 $this->features->deleteForLayer($target->id);
             }
@@ -219,12 +230,53 @@ final class ImportService
     }
 
     /** @param array<string, mixed> $input */
-    private function createLayer(int $mapId, array $input): Layer
+    private function titleTemplate(array $input, string $format, ImportMode $mode): ?string
+    {
+        if (!array_key_exists('layer_title_template', $input)) {
+            return null;
+        }
+        $template = $input['layer_title_template'];
+        if ($format !== 'geojson' || $mode !== ImportMode::NewLayer || !is_string($template) || mb_strlen($template) > 200) {
+            throw new ImportException('invalid_layer_template', 'Title templates require a new GeoJSON layer and a name of at most 200 characters.');
+        }
+        GeoJsonProperties::validateTemplate($template);
+
+        return $template;
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @param list<array{index: int}> $rows
+     */
+    private function layerTitle(array $input, ?string $template, ParseResult $parsed, array $rows): ?string
+    {
+        if ($template === null) {
+            $title = Input::string($input, 'layer_title', false, 200) ?? '';
+
+            return $title === '' ? 'Import' : $title;
+        }
+        $indices = array_fill_keys(array_column($rows, 'index'), true);
+        $title = null;
+        foreach ($parsed->features as $feature) {
+            if (!isset($indices[$feature->index])) {
+                continue;
+            }
+            $resolved = GeoJsonProperties::title($template, $feature->sourceProperties);
+            if ($title !== null && $resolved !== $title) {
+                throw new ImportException('layer_title_multiple_values', 'The selected rows resolve to different layer names.');
+            }
+            $title = $resolved;
+            unset($indices[$feature->index]);
+        }
+
+        return $title;
+    }
+
+    private function createLayer(int $mapId, string $title): Layer
     {
         $now = $this->clock->now();
-        $title = Input::string($input, 'layer_title', false, 200) ?? '';
 
-        return $this->layers->save(new Layer(0, $mapId, $title === '' ? 'Import' : $title, LayerType::Features, MapStatus::Published, $this->layers->nextSortOrder($mapId), true, [], $now, $now));
+        return $this->layers->save(new Layer(0, $mapId, $title, LayerType::Features, MapStatus::Published, $this->layers->nextSortOrder($mapId), true, [], $now, $now));
     }
 
     /**
