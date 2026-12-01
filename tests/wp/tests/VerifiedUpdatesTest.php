@@ -697,6 +697,7 @@ final class VerifiedUpdatesTest extends WP_UnitTestCase
             array( 'sw-maps//double.php' ),
             array( 'sw-maps/folder/aux.txt' ),
             array( 'sw-maps/file.php.' ),
+            array( 'sw-maps/file.php ' ),
             array( 'sw-maps/sw-maps.php/child.php' ),
         );
     }
