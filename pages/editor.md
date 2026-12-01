@@ -7,11 +7,16 @@
 - **Vorschau:** Umschalter Desktop/Mobil in der Werkzeugleiste.
 
 ## Kategorien, Stile und Zusatzfelder
+
+- **Markerstandard pro Layer:** In den Layer-Einstellungen über das Regler-Symbol das Standard-Markersymbol aus der eingebauten Bibliothek und die Layerfarbe wählen. Importierte und neu angelegte Marker übernehmen diese Werte, sofern sie keine eigenen Werte haben und keine Kategorie oder Stilregel diese vorgibt.
 - **Kategorien** gelten seitenweit (Standortformular → *Kategorien verwalten*): Name, Farbe und Symbol. Ein Standort kann mehrere Kategorien haben; Farbe und Symbol der Kategorie mit der niedrigsten ID gelten, solange der Standort nichts Eigenes wählt (Reihenfolge Standort > Regel > Kategorie > Layer). **Stilregeln** je Layer (Layer-Einstellungen): „Standorte der Kategorie X erhalten diese Farbe“. Besucher filtern über die Legende, deren Knöpfe das Symbol zeigen (nicht nur die Farbe).
 - **Linien und Flächen:** Stärke, Muster (durchgezogen, gestrichelt, gepunktet), Deckkraft, Flächenfüllung; die Länge (Haversine) steht im Kopf des Formulars.
 - **Zusatzfelder:** bis zu 10 Paare aus Bezeichnung und Wert, im Popup als Liste (reiner Text).
 
 ## Import
+
+Für eine GeoJSON-Datei mit Punkten an der gewünschten Markerliste **In Layer importieren** wählen. Der Dialog öffnet sich mit dem Layer und dem Modus **Zu Layer hinzufügen**. Datei auswählen, **Prüfen** und **Importieren**. Vorhandene Marker bleiben erhalten.
+
 Über **Import** in der Kopfzeile des Editors (Recht *Importe ausführen*; ungespeicherte Änderungen vorher speichern): GeoJSON, GPX 1.0/1.1, CSV (Trennzeichen und Dezimaltrenner wählen). *Prüfen* zeigt Anzahl, Vorschau, Feldzuordnung, Hinweise und ungültige Einträge, ohne zu schreiben. Modi: neuer Layer, zu Layer hinzufügen, per externer ID aktualisieren (Bild und Symbol bleiben), Layerinhalt ersetzen (mit Bestätigung). Ungültige Einträge verhindern den Import, außer sie werden ausdrücklich übersprungen. Bilder und Symbole werden nicht importiert. Grenzen: 5 MiB, „Standorte pro Layer“ aus den Einstellungen, 200 000 Koordinaten; XML ohne DOCTYPE/Entities.
 
 ## Große Karten

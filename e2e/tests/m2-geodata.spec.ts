@@ -109,6 +109,61 @@ test('import GeoJSON with a polygon hole, keep the hole through the editor, upda
   expect(await api.features(layer!.id)).toHaveLength(2);
 });
 
+test('append GeoJSON markers from a layer list and save its default marker icon', async ({
+  page,
+  baseURL,
+}) => {
+  await mockTiles(page, baseURL!);
+  const { id, api } = await newMap(page, 'E2E Layer marker import');
+  const other = await api.addLayer(id, 'Other layer');
+  const target = await api.addLayer(id, 'Destinations');
+  await api.addMarker(other, 8.41, 49.02, { title: 'Existing marker' });
+  await openEditor(page, id);
+  const layer = page.locator('[data-test="layer"]').nth(1);
+  await layer.locator('[data-test="layer-settings"]').click();
+  await layer.locator('[data-test="layer-marker-icon"]').click();
+  await page.getByRole('option', { name: 'Star', exact: true }).click();
+  await expect(layer.locator('[data-test="layer-import"]')).toBeDisabled();
+  await page.locator('[data-test="save"]').click();
+  await expect(layer.locator('[data-test="layer-import"]')).toBeEnabled();
+
+  await layer.locator('[data-test="layer-import"]').click();
+  await expect(page.locator('[data-test="mode"]')).toHaveValue('Add to layer');
+  await expect(page.locator('[data-test="import-dialog"] [data-test="layer"]')).toHaveValue(
+    'Destinations',
+  );
+  const points = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name: 'Imported marker' },
+        geometry: { type: 'Point', coordinates: [8.4, 49] },
+      },
+    ],
+  };
+  await page.locator('input[data-test="file"]').setInputFiles({
+    name: 'markers.geojson',
+    mimeType: 'application/geo+json',
+    buffer: Buffer.from(JSON.stringify(points)),
+  });
+  await page.locator('[data-test="check"]').click();
+  await expect(page.locator('[data-test="summary"]')).toContainText('1 new');
+  await page.locator('[data-test="run"]').click();
+  await expect(layer.locator('[data-test="feature-item"]')).toContainText('Imported marker');
+  expect((await api.features(target)).map((feature) => feature.properties['title'])).toEqual([
+    'Imported marker',
+  ]);
+  expect((await api.features(other)).map((feature) => feature.properties['title'])).toEqual([
+    'Existing marker',
+  ]);
+
+  await closeImport(page);
+  await page.reload();
+  await layer.locator('[data-test="layer-settings"]').click();
+  await expect(layer.locator('[data-test="layer-marker-icon"]')).toHaveValue('Star');
+});
+
 test('import a GPX track and a CSV with explicit delimiter and decimal comma', async ({
   page,
   baseURL,

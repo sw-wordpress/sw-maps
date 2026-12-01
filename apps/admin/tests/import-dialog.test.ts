@@ -18,8 +18,11 @@ const click = async (selector: string) => {
   await flushPromises();
 };
 
-async function open(layers = [makeLayer({ id: 10, title: 'Layer 1' })]) {
-  const w = await mountView(ImportDialog, { modelValue: false, mapId: 1, layers });
+async function open(
+  layers = [makeLayer({ id: 10, title: 'Layer 1' })],
+  targetLayerId: number | null = null,
+) {
+  const w = await mountView(ImportDialog, { modelValue: false, mapId: 1, layers, targetLayerId });
   await w.setProps({ modelValue: true });
   await flushPromises();
   return w;
@@ -90,6 +93,27 @@ describe('ImportDialog', () => {
     });
     expect(notifier.success).toHaveBeenCalledWith('2 locations imported.');
     expect(w.emitted('imported')?.[0]).toEqual([12]);
+  });
+
+  it('starts in append mode for a chosen layer and resets to a new layer from the main entry', async () => {
+    const layers = [makeLayer({ id: 10 }), makeLayer({ id: 11, title: 'Destinations' })];
+    const w = await open(layers, 11);
+    await pick(w, 'places.geojson', '{"type":"FeatureCollection","features":[]}');
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[0]?.[0]).toMatchObject({
+      format: 'geojson',
+      mode: 'append',
+      layer_id: 11,
+      dry_run: true,
+    });
+    await w.setProps({ modelValue: false });
+    await w.setProps({ targetLayerId: null, modelValue: true });
+    await pick(w, 'places.geojson', '{"type":"FeatureCollection","features":[]}');
+    await click('[data-test=check]');
+    expect(api.imports.run.mock.calls[1]?.[0]).toMatchObject({
+      mode: 'new_layer',
+      layer_title: 'places',
+    });
   });
 
   it('sends explicit longitude and latitude columns for CSV only when given', async () => {

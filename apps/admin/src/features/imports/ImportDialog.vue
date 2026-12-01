@@ -8,7 +8,12 @@ import { isApiError } from '@/api/client';
 import { useNotify } from '@/composables/useNotify';
 import { errorMessage } from '@/utils/errors';
 
-const props = defineProps<{ modelValue: boolean; mapId: number; layers: LayerData[] }>();
+const props = defineProps<{
+  modelValue: boolean;
+  mapId: number;
+  layers: LayerData[];
+  targetLayerId?: number | null;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; imported: [layerId: number] }>();
 const { t, te } = useI18n();
 const notify = useNotify();
@@ -72,7 +77,10 @@ function reset(): void {
   skipInvalid.value = false;
   confirmReplace.value = false;
   layerTitle.value = '';
-  layerId.value = props.layers[0]?.id ?? null;
+  const target = props.layers.find((layer) => layer.id === props.targetLayerId);
+  mode.value = target ? 'append' : 'new_layer';
+  format.value = 'geojson';
+  layerId.value = target?.id ?? props.layers[0]?.id ?? null;
 }
 
 watch(

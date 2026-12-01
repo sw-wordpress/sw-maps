@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { CategoryData, FeatureData, LayerData, StyleRule } from '@sw-maps/map-contracts';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import SwmapCard from '@/components/ui/SwmapCard.vue';
+import { FEATURE_ICONS } from './icons';
 
 const props = defineProps<{
   layers: LayerData[];
@@ -11,6 +12,8 @@ const props = defineProps<{
   activeLayerId: number | null;
   selectedId: number | null;
   categories?: CategoryData[];
+  canImport?: boolean;
+  importDisabled?: boolean;
 }>();
 const emit = defineEmits<{
   'update:activeLayerId': [id: number];
@@ -20,6 +23,7 @@ const emit = defineEmits<{
   'move-layer': [id: number, direction: -1 | 1];
   'style-layer': [id: number, style: LayerData['style']];
   'delete-layer': [id: number];
+  'import-layer': [id: number];
   select: [id: number];
 }>();
 const { t } = useI18n();
@@ -36,6 +40,13 @@ const dashOptions = computed(() => [
   { value: 'dashed', label: t('feature.dashDashed') },
   { value: 'dotted', label: t('feature.dashDotted') },
 ]);
+
+const iconOptions = computed(() =>
+  FEATURE_ICONS.map((name) => ({
+    value: `builtin:${name}`,
+    label: t(`feature.icons.${name}`),
+  })),
+);
 
 function styleText(layer: LayerData, key: string): string {
   const value = layer.style[key];
@@ -111,6 +122,13 @@ function removeRule(layer: LayerData, index: number): void {
 
 function commitLayerValue(layer: LayerData, key: 'color' | 'dash', value: string): void {
   emit('style-layer', layer.id, { ...layer.style, [key]: value });
+}
+
+function commitMarkerIcon(layer: LayerData, icon: string | null): void {
+  const style = { ...layer.style };
+  if (icon === null) delete style['icon'];
+  else style['icon'] = icon;
+  emit('style-layer', layer.id, style);
 }
 
 const featuresOf = (layerId: number): FeatureData[] =>
@@ -330,6 +348,19 @@ function askDelete(layer: LayerData): void {
             @click="addRule(layer)"
           />
         </div>
+        <q-select
+          class="q-mt-sm"
+          :model-value="typeof layer.style['icon'] === 'string' ? layer.style['icon'] : null"
+          dense
+          outlined
+          clearable
+          emit-value
+          map-options
+          :options="iconOptions"
+          :label="t('editor.layerMarkerIcon')"
+          data-test="layer-marker-icon"
+          @update:model-value="commitMarkerIcon(layer, $event)"
+        />
         <div class="q-mt-sm">
           <div class="text-caption">{{ t('feature.color') }}</div>
           <input
@@ -341,6 +372,17 @@ function askDelete(layer: LayerData): void {
           />
         </div>
       </div>
+      <q-btn
+        v-if="canImport"
+        flat
+        dense
+        no-caps
+        icon="r_upload_file"
+        :label="t('import.intoLayer')"
+        :disable="importDisabled"
+        data-test="layer-import"
+        @click="emit('import-layer', layer.id)"
+      />
       <q-list dense role="group" :aria-label="layer.title">
         <q-item
           v-for="f in featuresOf(layer.id)"
