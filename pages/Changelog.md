@@ -48,6 +48,8 @@
 
 ### Other topics
 
+- Sicherheitsupdates der Entwicklungsabhängigkeiten in Admin-App, Renderer, Kartenverträgen und E2E-Tests: cross-spawn und minimatch aktualisiert, ESLint/TypeScript-ESLint der E2E-Tests angeglichen; js-beautify nutzt gezielt gepatchte glob- und editorconfig-Versionen.
+
 - Sicherheits-Fixtures (übergroße/ungültige Geometrien, feindliche Importdateien, Pfadschutz) und Lebenszyklus-Tests (BackupIt-Kompatibilität); `docs/lifecycle.md`.
 - Repository-Grundgerüst nach SW-BackupIt-Vorbild: Composer (PSR-4, Mozart-Konfiguration), PHPStan Level 8, PHPCS (PSR-12/WPCS), PHPUnit 11, WordPress-Integrationstests (Einzelsite/Multisite), Vitest mit strikter Coverage-Prüfung (> 80 %), Playwright (WordPress in Docker, Mock-Modus), Makefile, Release-ZIP mit Verifikation, Bundle-Budget, GitHub Actions, SonarQube-Konfiguration.
 - Dokumentation: Plan, ADRs, Datenbankschema, REST-Verträge, Hooks, MVP-Abnahme, Benutzerhandbuch.
