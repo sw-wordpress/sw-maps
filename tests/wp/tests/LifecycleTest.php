@@ -5,6 +5,7 @@
  * @package sw-maps
  */
 
+use SWMaps\WordPress\Migration\OptionMigrationLog;
 use SWMaps\WordPress\Capabilities;
 use SWMaps\WordPress\Lifecycle;
 use SWMaps\WordPress\Persistence\Schema;
@@ -43,6 +44,7 @@ final class LifecycleTest extends SwMapsTestCase {
 
 	public function test_uninstall_with_opt_in_removes_tables_options_and_capabilities(): void {
 		Settings::update( array( 'delete_data_on_uninstall' => true ) );
+		update_option( OptionMigrationLog::OPTION, array( 'mappress:1' => 5 ), false );
 		$drops = array();
 		$spy   = static function ( string $q ) use ( &$drops ): string {
 			if ( 0 === strpos( $q, 'DROP TABLE' ) ) {
@@ -56,6 +58,7 @@ final class LifecycleTest extends SwMapsTestCase {
 		$this->assertCount( 6, $drops );
 		$this->assertFalse( get_option( Settings::OPTION ) );
 		$this->assertFalse( get_option( Schema::OPTION ) );
+		$this->assertFalse( get_option( OptionMigrationLog::OPTION ) );
 		$this->assertFalse( get_role( 'administrator' )->has_cap( Capabilities::EDIT_MAPS ) );
 		Schema::migrate();
 		Capabilities::grant();

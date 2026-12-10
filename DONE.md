@@ -7,3 +7,5 @@
 - [x] X-04: Dateiimport direkt in einen ausgewählten Layer und Standard-Markersymbol pro Layer. [Anleitung im Karteneditor](pages/editor.md).
 
 - [x] X-05: GeoJSON-Eigenschaftsfilter und Layernamenvorlagen mit responsiver Importvorschau. [Anleitung im Karteneditor](pages/editor.md#geojson-nach-eigenschaften-filtern).
+
+- [x] M4-01: Migration aus WP Go Maps und MapPress (Leaflet Map bewusst nicht, zu geringer Funktionsumfang) als eigener Menüpunkt mit Vorschau, Hinweisen und Migrationsprotokoll. [Anleitung](pages/migration.md), [REST](docs/rest-api.md#migration-m4).

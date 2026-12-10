@@ -1,0 +1,360 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SWMaps\Core\Migration;
+
+use SWMaps\Core\Domain\FeatureProperties;
+use SWMaps\Core\Domain\Geometry;
+use SWMaps\Core\Domain\MapSettings;
+use SWMaps\Core\Domain\Viewport;
+use SWMaps\Core\Exception\ValidationException;
+use SWMaps\Core\Geo\Coordinate;
+
+/**
+ * Collects the objects of one source map as SW Maps package features. Every object is checked on its own: an invalid
+ * geometry skips that object only, text and links are cleaned, and each change is counted as a notice.
+ */
+final class MapDraft
+{
+    private const CIRCLE_SEGMENTS = 64;
+    private const METERS_PER_DEGREE = 111320.0;
+
+    /** Both plugins fill empty titles or addresses with the coordinates ("50.729602,12.498826"); they carry no information. */
+    private const COORDINATES_ONLY = '/^\s*-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/';
+
+    /** @var list<array<string, mixed>> */
+    private array $features = [];
+
+    /** @var array<string, int> */
+    private array $notices = [];
+
+    /** @var array<string, mixed> */
+    private array $viewport = [];
+
+    /** @var array<string, mixed> */
+    private array $settings = [];
+
+    public function __construct(private readonly MigrationSource $source)
+    {
+    }
+
+    public function notice(MigrationNotice $notice, int $count = 1): void
+    {
+        if ($count > 0) {
+            $this->notices[$notice->value] = ($this->notices[$notice->value] ?? 0) + $count;
+        }
+    }
+
+    /** Start view; ignored when the centre is not a valid position. */
+    public function view(mixed $latitude, mixed $longitude, mixed $zoom): void
+    {
+        $lat = self::number($latitude);
+        $lon = self::number($longitude);
+        if ($lat === null || $lon === null) {
+            return;
+        }
+        try {
+            $center = new Coordinate($lon, $lat);
+        } catch (ValidationException) {
+            return;
+        }
+        $z = self::number($zoom) ?? Viewport::default()->zoom;
+        $max = Viewport::default()->maxZoom;
+        $this->viewport = [
+            'center' => $center->toPosition(),
+            'zoom' => (float) max(0, min($max, (int) round($z))),
+            'autoBounds' => false,
+        ];
+    }
+
+    /** Map height in pixels; values outside the SW Maps range are ignored. */
+    public function height(mixed $height): void
+    {
+        $value = self::number(is_string($height) ? preg_replace('/px$/i', '', trim($height)) : $height);
+        if ($value !== null && $value >= MapSettings::MIN_HEIGHT && $value <= MapSettings::MAX_HEIGHT) {
+            $this->settings['height'] = (int) round($value);
+        }
+    }
+
+    /**
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    public function point(string $externalId, mixed $latitude, mixed $longitude, array $text, array $style = []): void
+    {
+        $lat = self::number($latitude);
+        $lon = self::number($longitude);
+        if ($lat === null || $lon === null) {
+            $this->notice(MigrationNotice::InvalidGeometry);
+
+            return;
+        }
+        $this->add($externalId, ['type' => 'Point', 'coordinates' => [$lon, $lat]], $text, $style);
+    }
+
+    /**
+     * @param list<array{0: float, 1: float}> $path positions as [longitude, latitude]
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    public function line(string $externalId, array $path, array $text, array $style = []): void
+    {
+        $this->add($externalId, ['type' => 'LineString', 'coordinates' => $path], $text, $style);
+    }
+
+    /**
+     * @param list<list<array{0: float, 1: float}>> $rings outer ring first; rings are closed here
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    public function polygon(string $externalId, array $rings, array $text, array $style = []): void
+    {
+        $closed = [];
+        foreach ($rings as $ring) {
+            if ($ring !== [] && $ring[0] !== $ring[count($ring) - 1]) {
+                $ring[] = $ring[0];
+            }
+            $closed[] = $ring;
+        }
+        $this->add($externalId, ['type' => 'Polygon', 'coordinates' => $closed], $text, $style);
+    }
+
+    /**
+     * A circle becomes a polygon with 64 corners.
+     *
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    public function circle(string $externalId, mixed $latitude, mixed $longitude, mixed $radiusMeters, array $text, array $style = []): void
+    {
+        $lat = self::number($latitude);
+        $lon = self::number($longitude);
+        $radius = self::number($radiusMeters);
+        if ($lat === null || $lon === null || $radius === null || $radius <= 0 || abs($lat) >= 90) {
+            $this->notice(MigrationNotice::InvalidGeometry);
+
+            return;
+        }
+        $dLat = $radius / self::METERS_PER_DEGREE;
+        $dLon = $radius / (self::METERS_PER_DEGREE * cos(deg2rad($lat)));
+        $ring = [];
+        for ($i = 0; $i < self::CIRCLE_SEGMENTS; ++$i) {
+            $angle = 2 * M_PI * $i / self::CIRCLE_SEGMENTS;
+            $ring[] = [round($lon + $dLon * cos($angle), 7), round($lat + $dLat * sin($angle), 7)];
+        }
+        $this->notice(MigrationNotice::ShapeApproximated);
+        $this->polygon($externalId, [$ring], $text, $style);
+    }
+
+    /**
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    public function rectangle(string $externalId, mixed $lat1, mixed $lon1, mixed $lat2, mixed $lon2, array $text, array $style = []): void
+    {
+        $values = [self::number($lat1), self::number($lon1), self::number($lat2), self::number($lon2)];
+        if (in_array(null, $values, true)) {
+            $this->notice(MigrationNotice::InvalidGeometry);
+
+            return;
+        }
+        [$south, $west, $north, $east] = [min($values[0], $values[2]), min($values[1], $values[3]), max($values[0], $values[2]), max($values[1], $values[3])];
+        $this->notice(MigrationNotice::ShapeApproximated);
+        $this->polygon($externalId, [[[$west, $south], [$east, $south], [$east, $north], [$west, $north]]], $text, $style);
+    }
+
+    public function finish(int $sourceId, mixed $title): ConvertedMap
+    {
+        $name = self::text($title, FeatureProperties::MAX_TITLE, false);
+        if ($name === '') {
+            $name = sprintf('%s #%d', SourceLabel::of($this->source), $sourceId);
+        }
+        $package = [
+            'title' => $name,
+            'description' => '',
+            'slug' => '',
+            'viewport' => $this->viewport,
+            'settings' => $this->settings,
+            'layers' => [[
+                'title' => $name,
+                'status' => 'published',
+                'style' => [],
+                'sort_order' => 0,
+                'visible' => true,
+                'features' => $this->features,
+            ]],
+        ];
+
+        return new ConvertedMap($sourceId, $name, $package, count($this->features), $this->notices);
+    }
+
+    /**
+     * Parses a list of positions given as {lat, lng} objects (JSON) or as "(lat, lng),(lat, lng)" text.
+     *
+     * @return list<array{0: float, 1: float}> positions as [longitude, latitude]
+     */
+    public static function path(mixed $input): array
+    {
+        if (is_string($input)) {
+            $trimmed = trim($input);
+            if ($trimmed === '') {
+                return [];
+            }
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                return self::path($decoded);
+            }
+            preg_match_all('/\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/', $trimmed, $m, PREG_SET_ORDER);
+
+            return array_map(static fn (array $p): array => [(float) $p[2], (float) $p[1]], $m);
+        }
+        if (!is_array($input)) {
+            return [];
+        }
+        $out = [];
+        foreach ($input as $point) {
+            $lat = is_array($point) ? self::number($point['lat'] ?? null) : null;
+            $lon = is_array($point) ? self::number($point['lng'] ?? null) : null;
+            if ($lat === null || $lon === null) {
+                return [];
+            }
+            $out[] = [$lon, $lat];
+        }
+
+        return $out;
+    }
+
+    /** `#rgb` or `#rrggbb` as lower case `#rrggbb`, otherwise null. */
+    public static function color(mixed $value): ?string
+    {
+        if (!is_string($value) || preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i', trim($value), $m) !== 1) {
+            return null;
+        }
+        $hex = strtolower($m[1]);
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return '#' . $hex;
+    }
+
+    /**
+     * Line and fill values as one SW Maps style; SW Maps draws line and fill in one colour.
+     *
+     * @return array<string, scalar>
+     */
+    public function style(mixed $lineColor, mixed $fillColor, mixed $lineOpacity, mixed $fillOpacity, mixed $weight): array
+    {
+        $line = self::color($lineColor);
+        $fill = self::color($fillColor);
+        if ($line !== null && $fill !== null && $line !== $fill) {
+            $this->notice(MigrationNotice::ColorsMerged);
+        }
+        $style = [];
+        $color = $fill ?? $line;
+        if ($color !== null) {
+            $style['color'] = $color;
+        }
+        foreach (['opacity' => $lineOpacity, 'fillOpacity' => $fillOpacity] as $key => $value) {
+            $number = self::number($value);
+            if ($number !== null && $number >= 0 && $number <= 1) {
+                $style[$key] = round($number, 2);
+            }
+        }
+        $width = self::number($weight);
+        if ($width !== null && $width > 0) {
+            $style['weight'] = (int) max(1, min(20, round($width)));
+        }
+
+        return $style;
+    }
+
+    public static function number(mixed $value): ?float
+    {
+        if (is_int($value) || is_float($value)) {
+            $number = (float) $value;
+        } elseif (is_string($value) && is_numeric(trim($value))) {
+            $number = (float) trim($value);
+        } else {
+            return null;
+        }
+
+        return is_finite($number) ? $number : null;
+    }
+
+    /**
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $geometry
+     * @param array<string, mixed> $style
+     */
+    private function add(string $externalId, array $geometry, array $text, array $style): void
+    {
+        try {
+            $valid = Geometry::fromArray($geometry);
+        } catch (ValidationException) { // also covers InvalidGeometryException
+            $this->notice(MigrationNotice::InvalidGeometry);
+
+            return;
+        }
+        $description = $text['description'] ?? '';
+        if (is_string($description) && $description !== strip_tags($description)) {
+            $this->notice(MigrationNotice::HtmlRemoved);
+        }
+        $properties = [
+            'title' => $this->field(self::informative($text['title'] ?? ''), FeatureProperties::MAX_TITLE, false),
+            'description' => $this->field(is_string($description) ? self::blockText($description) : '', FeatureProperties::MAX_DESCRIPTION, true),
+            'address' => $this->field(self::informative($text['address'] ?? ''), FeatureProperties::MAX_ADDRESS, false),
+        ];
+        $link = is_string($text['link'] ?? null) ? trim($text['link']) : '';
+        if ($link !== '') {
+            $safe = FeatureProperties::safeUrl($link);
+            if ($safe === null) {
+                $this->notice(MigrationNotice::LinkDropped);
+            } else {
+                $properties['link'] = $safe;
+            }
+        }
+        $this->features[] = [
+            'external_id' => $externalId,
+            'geometry' => $valid->toArray(),
+            'properties' => $properties,
+            'style' => $style,
+            'categories' => [],
+        ];
+    }
+
+    private static function informative(mixed $value): mixed
+    {
+        return is_string($value) && preg_match(self::COORDINATES_ONLY, $value) === 1 ? '' : $value;
+    }
+
+    private function field(mixed $value, int $max, bool $multiline): string
+    {
+        $clean = self::text($value, PHP_INT_MAX, $multiline);
+        if (mb_strlen($clean) > $max) {
+            $this->notice(MigrationNotice::TextShortened);
+            $clean = rtrim(mb_substr($clean, 0, $max - 1)) . '…';
+        }
+
+        return $clean;
+    }
+
+    private static function text(mixed $value, int $max, bool $multiline): string
+    {
+        if (!is_string($value) && !is_int($value) && !is_float($value)) {
+            return '';
+        }
+        $clean = FeatureProperties::plain(html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $multiline);
+
+        return mb_substr($clean, 0, $max);
+    }
+
+    /** Keeps paragraph and line breaks of HTML descriptions as new lines before the tags are removed. */
+    private static function blockText(string $html): string
+    {
+        $text = (string) preg_replace('#<br\s*/?>#i', "\n", $html);
+
+        return (string) preg_replace('#</(p|div|li|h[1-6])>#i', "\n", $text);
+    }
+}
