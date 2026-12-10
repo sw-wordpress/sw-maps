@@ -42,7 +42,7 @@ final class MigrationTest extends SwMapsTestCase {
 			"INSERT INTO {$p}wpgmza_polygon (map_id, polydata, description, innerpolydata, linecolor, lineopacity, fillcolor, opacity, title, link, polyname, linethickness) VALUES (1, '[{\"lat\":51.05,\"lng\":12.69},{\"lat\":51.07,\"lng\":12.90},{\"lat\":50.95,\"lng\":12.81}]', '', '', '#0007cc', '0.75', '#ff0800', '0.5', '', '', 'Dreieck', '6')",
 			"INSERT INTO {$p}wpgmza_polylines (map_id, polydata, linecolor, linethickness, opacity, polyname, title, description, link) VALUES (1, '[{\"lat\":51.31,\"lng\":12.50},{\"lat\":51.06,\"lng\":13.61}]', '#808080', '4', '0.5', 'Linie', '', '', '')",
 			"INSERT INTO {$p}wpgmza_circles (map_id, name, center, radius, color, opacity, lineColor, lineOpacity, description, linethickness, link) VALUES (1, 'Kreis', ST_GeomFromText('POINT(51 13)'), 2, '#00ff00', 0.3, '#00ff00', 1, '', '2', '')",
-			"INSERT INTO {$p}wpgmza_rectangles (map_id, name, cornerA, cornerB, color, opacity, lineColor, lineOpacity, description, linethickness, link) VALUES (1, 'Rechteck', ST_GeomFromText('POINT(51.2 13.4)'), ST_GeomFromText('POINT(51 13)'), '#0000ff', 0.2, '#0000ff', 1, '', '1', '')",
+			"INSERT INTO {$p}wpgmza_rectangles (map_id, name, cornerA, cornerB, color, opacity, lineColor, lineOpacity, description, linethickness, link) VALUES (1, 'Rechteck', ST_GeomFromText('POINT(51.2 13)'), ST_GeomFromText('POINT(51 13.4)'), '#0000ff', 0.2, '#0000ff', 1, '', '1', '')",
 			"INSERT INTO {$p}wpgmza_point_labels (map_id) VALUES (1)",
 		);
 		foreach ( $queries as $sql ) {
