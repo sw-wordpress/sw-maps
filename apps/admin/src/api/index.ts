@@ -74,6 +74,8 @@ export interface ImportIssue {
 export interface ImportReport {
   mode: string;
   layer_id: number | null;
+  layer_title?: string | null;
+  filtered_out?: number;
   total: number;
   created: number;
   updated: number;

@@ -285,9 +285,29 @@ describe('EditorCanvas', () => {
     expect(api.layers.forMap.mock.calls.length).toBeGreaterThan(before);
   });
 
+  it('opens the import for the layer clicked and selects it after reloading the imported data', async () => {
+    api.layers.forMap.mockResolvedValue([makeLayer(), makeLayer({ id: 11, title: 'Stops' })]);
+    const w = await mountEditor();
+    const store = useEditorStore();
+    const layerImport = () => w.findAll('[data-test=layer-import]')[1]!;
+    store.patchMap({ title: 'changed' });
+    await flushPromises();
+    expect(layerImport().attributes('disabled')).toBeDefined();
+    store.patchMap({ title: 'Test map' });
+    await flushPromises();
+    await layerImport().trigger('click');
+    const dialog = w.findComponent({ name: 'ImportDialog' });
+    expect(dialog.props('targetLayerId')).toBe(11);
+    expect(dialog.props('modelValue')).toBe(true);
+    dialog.vm.$emit('imported', 11);
+    await flushPromises();
+    expect(store.activeLayerId).toBe(11);
+  });
+
   it('hides the import without the capability', async () => {
     configure(['swmap_edit_maps', 'swmap_manage_layers']);
     const w = await mountEditor();
     expect(w.find('[data-test=import]').exists()).toBe(false);
+    expect(w.find('[data-test=layer-import]').exists()).toBe(false);
   });
 });

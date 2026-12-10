@@ -183,6 +183,21 @@ describe('LayerPanel', () => {
     expect(w.find('[data-test=layer-form]').exists()).toBe(false);
   });
 
+  it('sets and clears the default marker icon without changing the other layer styles', async () => {
+    const layer = makeLayer({ style: { color: '#112233', opacity: 0.75 } });
+    const w = mount(LayerPanel, { props: { ...props, layers: [layer] } });
+    await w.find('[data-test=layer-settings]').trigger('click');
+    const icon = w
+      .findAllComponents({ name: 'QSelect' })
+      .find((component) => component.vm.$attrs['data-test'] === 'layer-marker-icon')!;
+    icon.vm.$emit('update:modelValue', 'builtin:tree');
+    const style = { ...layer.style, icon: 'builtin:tree' };
+    expect(w.emitted('style-layer')?.[0]).toEqual([layer.id, style]);
+    await w.setProps({ layers: [{ ...layer, style }] });
+    icon.vm.$emit('update:modelValue', null);
+    expect(w.emitted('style-layer')?.[1]).toEqual([layer.id, layer.style]);
+  });
+
   it('edits style rules per category', async () => {
     const categories = [makeCategory(), makeCategory({ id: 22, title: 'Lakes' })];
     const layer = makeLayer({

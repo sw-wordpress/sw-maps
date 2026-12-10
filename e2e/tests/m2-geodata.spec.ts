@@ -109,6 +109,125 @@ test('import GeoJSON with a polygon hole, keep the hole through the editor, upda
   expect(await api.features(layer!.id)).toHaveLength(2);
 });
 
+test('append GeoJSON markers from a layer list and save its default marker icon', async ({
+  page,
+  baseURL,
+}) => {
+  await mockTiles(page, baseURL!);
+  const { id, api } = await newMap(page, 'E2E Layer marker import');
+  const other = await api.addLayer(id, 'Other layer');
+  const target = await api.addLayer(id, 'Destinations');
+  await api.addMarker(other, 8.41, 49.02, { title: 'Existing marker' });
+  await openEditor(page, id);
+  const layer = page.locator('[data-test="layer"]').nth(1);
+  await layer.locator('[data-test="layer-settings"]').click();
+  await layer.locator('[data-test="layer-marker-icon"]').click();
+  await page.getByRole('option', { name: 'Star', exact: true }).click();
+  await expect(layer.locator('[data-test="layer-import"]')).toBeDisabled();
+  await page.locator('[data-test="save"]').click();
+  await expect(layer.locator('[data-test="layer-import"]')).toBeEnabled();
+
+  await layer.locator('[data-test="layer-import"]').click();
+  await expect(page.locator('[data-test="mode"]')).toHaveValue('Add to layer');
+  await expect(page.locator('[data-test="import-dialog"] [data-test="layer"]')).toHaveValue(
+    'Destinations',
+  );
+  const points = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name: 'Imported marker' },
+        geometry: { type: 'Point', coordinates: [8.4, 49] },
+      },
+    ],
+  };
+  await page.locator('input[data-test="file"]').setInputFiles({
+    name: 'markers.geojson',
+    mimeType: 'application/geo+json',
+    buffer: Buffer.from(JSON.stringify(points)),
+  });
+  await page.locator('[data-test="check"]').click();
+  await expect(page.locator('[data-test="summary"]')).toContainText('1 new');
+  await page.locator('[data-test="run"]').click();
+  await expect(layer.locator('[data-test="feature-item"]')).toContainText('Imported marker');
+  expect((await api.features(target)).map((feature) => feature.properties['title'])).toEqual([
+    'Imported marker',
+  ]);
+  expect((await api.features(other)).map((feature) => feature.properties['title'])).toEqual([
+    'Existing marker',
+  ]);
+
+  await closeImport(page);
+  await page.reload();
+  await layer.locator('[data-test="layer-settings"]').click();
+  await expect(layer.locator('[data-test="layer-marker-icon"]')).toHaveValue('Star');
+});
+
+test('preview matching GeoJSON properties and name the imported layer', async ({
+  page,
+  baseURL,
+}) => {
+  await mockTiles(page, baseURL!);
+  const { id, api } = await newMap(page, 'E2E GeoJSON property filter');
+  await openEditor(page, id);
+  const lamps = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { name: 'Star fixture', lamp_type: 'christmas_star' },
+        geometry: { type: 'Point', coordinates: [8.4, 49] },
+      },
+      {
+        type: 'Feature',
+        properties: { name: 'Round fixture', lamp_type: 'round' },
+        geometry: { type: 'Point', coordinates: [8.5, 49] },
+      },
+    ],
+  };
+  await chooseFile(page, 'lamps.geojson', JSON.stringify(lamps));
+  const dialog = page.locator('[data-test="import-dialog"]');
+  await expect.poll(async () => (await dialog.boundingBox())!.width).toBeGreaterThan(800);
+  const aboveWordPress = () =>
+    dialog.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(rect.left + 12, rect.top + 10));
+    });
+  await expect.poll(aboveWordPress).toBe(true);
+  await dialog.locator('[data-test="layer-title-help-toggle"]').click();
+  await expect(dialog.locator('[data-test="layer-title-help"]')).toContainText('{lamp_type}');
+  await dialog.locator('input[data-test="layer-title"]').fill('Lights – {lamp_type}');
+  await dialog
+    .locator('textarea[data-test="property-filter"]')
+    .fill('{"properties.lamp_type":"christmas_star"}');
+  await dialog.locator('[data-test="check"]').click();
+  await expect(dialog.locator('[data-test="summary"]')).toContainText('1 filtered out');
+  await expect(dialog.locator('[data-test="resolved-layer"]')).toContainText(
+    'Lights – christmas_star',
+  );
+  await expect(dialog.locator('[data-test="preview"]')).toContainText('Star fixture');
+  await expect(dialog.locator('[data-test="preview"]')).not.toContainText('Round fixture');
+  expect(await api.layers(id)).toHaveLength(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => (await dialog.boundingBox())!.width).toBeLessThan(390);
+  await expect.poll(aboveWordPress).toBe(true);
+  const body = dialog.locator('.swmap-import-body');
+  await expect
+    .poll(() => body.evaluate((element) => element.scrollWidth <= element.clientWidth))
+    .toBe(true);
+  await dialog.locator('[data-test="run"]').click();
+  await expect(page.locator('[data-test="feature-item"]')).toContainText('Star fixture');
+  await expect(
+    page.locator('[data-test="layer-panel"] input[data-test="layer-title"]'),
+  ).toHaveValue('Lights – christmas_star');
+  const [layer] = await api.layers(id);
+  expect((await api.features(layer!.id)).map((feature) => feature.properties['title'])).toEqual([
+    'Star fixture',
+  ]);
+});
+
 test('import a GPX track and a CSV with explicit delimiter and decimal comma', async ({
   page,
   baseURL,

@@ -67,6 +67,82 @@ final class ImportServiceTest extends TestCase
         self::assertSame(0, $this->f->tx->runs);
     }
 
+    public function testGeoJsonFilterAndLayerNameAreSharedByPreviewAndImport(): void
+    {
+        $content = self::geojson([
+            ['props' => ['name' => 'A', 'lamp_type' => 'christmas_star', 'details' => ['enabled' => true], 'height' => 3]],
+            ['props' => ['name' => 'B', 'lamp_type' => 'christmas_star', 'details' => ['enabled' => false], 'height' => 3]],
+            ['props' => ['name' => 'C', 'lamp_type' => 'other', 'details' => ['enabled' => true], 'height' => 3]],
+            ['props' => ['name' => 'D', 'lamp_type' => 'christmas_star', 'details' => ['enabled' => true], 'height' => '3']],
+        ]);
+        $request = [
+            'format' => 'geojson',
+            'content' => $content,
+            'property_filter' => '{"properties.lamp_type":"christmas_star","details.enabled":true,"height":3.0}',
+            'layer_title_template' => 'Laternen – {lamp_type} ({properties.details.enabled})',
+        ];
+        $preview = $this->service()->run($this->mapId, $request + ['dry_run' => true]);
+        self::assertSame([1, 3, 0], [$preview['created'], $preview['filtered_out'], $preview['error_count']]);
+        self::assertSame('Laternen – christmas_star (true)', $preview['layer_title']);
+        self::assertSame(['A'], array_column($preview['preview'], 'title'));
+        self::assertSame([], $this->f->layers->forMap($this->mapId));
+
+        $result = $this->service()->run($this->mapId, $request);
+        self::assertSame($preview['layer_title'], $result['layer_title']);
+        $layer = $this->f->layers->forMap($this->mapId)[0];
+        self::assertSame($preview['layer_title'], $layer->title);
+        self::assertSame('A', $this->f->features->forLayers([$layer->id])[0]->properties->title);
+    }
+
+    public function testNullFilterDistinguishesMissingValuesAndIgnoresOutOfSelectionGeometry(): void
+    {
+        $content = self::geojson([
+            ['props' => ['name' => 'Null', 'lamp_type' => null]],
+            ['props' => ['name' => 'Missing'], 'geometry' => ['type' => 'Point', 'coordinates' => [999, 1]]],
+        ]);
+        $request = ['format' => 'geojson', 'content' => $content, 'property_filter' => '{"lamp_type":null}'];
+        $preview = $this->service()->run($this->mapId, $request + ['dry_run' => true]);
+        self::assertSame([1, 1, 0], [$preview['created'], $preview['filtered_out'], $preview['error_count']]);
+        self::assertSame(['Null'], array_column($preview['preview'], 'title'));
+
+        $request['property_filter'] = '{"lamp_type":"star"}';
+        $request['layer_title_template'] = '{lamp_type}';
+        $none = $this->service()->run($this->mapId, $request + ['dry_run' => true]);
+        self::assertSame([0, 2, null], [$none['created'], $none['filtered_out'], $none['layer_title']]);
+        self::assertSame([], $this->f->layers->forMap($this->mapId));
+    }
+
+    public function testInvalidFiltersAndLayerNamesAreRejectedBeforeWriting(): void
+    {
+        $content = self::geojson([['props' => ['lamp_type' => 'star']], ['props' => ['lamp_type' => 'round']]]);
+        $base = ['format' => 'geojson', 'content' => $content];
+        $cases = [
+            ['invalid_property_filter', ['property_filter' => '[]']],
+            ['invalid_property_filter', ['property_filter' => null]],
+            ['invalid_property_filter', ['property_filter' => '{"lamp_type":{"op":"star"}}']],
+            ['invalid_property_filter', ['property_filter' => '{"lamp*":"star"}']],
+            ['invalid_property_filter', ['property_filter' => str_repeat(' ', 8193)]],
+            ['invalid_property_filter', ['format' => 'csv', 'property_filter' => '{}']],
+            ['invalid_layer_template', ['layer_title_template' => 'Laternen {lamp_type']],
+            ['invalid_layer_template', ['format' => 'csv', 'layer_title_template' => '{lamp_type}']],
+            ['layer_title_missing_property', ['layer_title_template' => '{unknown}']],
+            ['layer_title_multiple_values', ['layer_title_template' => '{lamp_type}']],
+            ['invalid_resolved_layer_title', [
+                'layer_title_template' => '{lamp_type}',
+                'content' => self::geojson([['props' => ['lamp_type' => str_repeat('x', 201)]]]),
+            ]],
+        ];
+        foreach ($cases as [$reason, $request]) {
+            try {
+                $this->service()->run($this->mapId, $request + $base);
+                self::fail('Expected import rejection');
+            } catch (ImportException $e) {
+                self::assertSame($reason, $e->reason);
+            }
+        }
+        self::assertSame([], $this->f->layers->forMap($this->mapId));
+    }
+
     public function testInvalidEntriesRejectUnlessSkipConfirmed(): void
     {
         $content = self::geojson([['props' => ['name' => 'ok']], ['geometry' => ['type' => 'Point', 'coordinates' => [999, 1]]]]);

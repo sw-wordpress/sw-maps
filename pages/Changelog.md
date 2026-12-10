@@ -17,6 +17,8 @@
 
 - Oberfläche an SW BackupIt angelehnt: Navigationsleiste mit Einklappen und Dunkelmodus, Seitenköpfe, Karten, Kennzahlen-Kacheln, Statusanzeigen, responsiver Karteneditor.
 - Import-Assistent im Karteneditor und REST `POST /imports`: GeoJSON, GPX und CSV mit Vorschau, Feldzuordnung, Validierungsbericht und den Modi neuer Layer, Ergänzen, Upsert nach externer ID und bestätigtes Ersetzen; sichere Parser mit Größen- und Anzahlgrenzen, XML ohne Entities/DTD; Streckenlänge (Haversine) und vereinfachte Darstellungsgeometrien im Core.
+- Dateiimport direkt aus einer Layer-Markerliste mit vorausgewähltem Ziel-Layer und Standard-Markersymbol pro Layer.
+- Größerer Importdialog mit GeoJSON-Eigenschaftsfilter, Treffer-Vorschau und Layernamen aus Property-Platzhaltern.
 - Marker-Clustering im Viewer (pro Karte abschaltbar): Gruppen mit Anzahl, Klick zoomt auf die enthaltenen Marker; Linien und Flächen werden nicht gruppiert.
 - Kategorien für Standorte (REST `/categories`): Standardfarbe und -symbol pro Kategorie, Filter-Legende und Suche im Viewer, die Liste und Karte gemeinsam filtern.
 - Stile im Editor: Linienstärke, Strichmuster, Deckkraft und Flächenfüllung; Kategorien zuweisen und verwalten; Kaskade Layer → Kategorie → Standort für Farbe und Symbol.
@@ -48,8 +50,8 @@
 
 ### Other topics
 
+- SonarQube wertet die Übersetzungskataloge der Admin-Oberfläche nicht mehr als Code-Duplikation.
 - Sicherheitsupdates der Entwicklungsabhängigkeiten in Admin-App, Renderer, Kartenverträgen und E2E-Tests: cross-spawn und minimatch aktualisiert, ESLint/TypeScript-ESLint der E2E-Tests angeglichen; js-beautify nutzt gezielt gepatchte glob- und editorconfig-Versionen.
-
 - Sicherheits-Fixtures (übergroße/ungültige Geometrien, feindliche Importdateien, Pfadschutz) und Lebenszyklus-Tests (BackupIt-Kompatibilität); `docs/lifecycle.md`.
 - Repository-Grundgerüst nach SW-BackupIt-Vorbild: Composer (PSR-4, Mozart-Konfiguration), PHPStan Level 8, PHPCS (PSR-12/WPCS), PHPUnit 11, WordPress-Integrationstests (Einzelsite/Multisite), Vitest mit strikter Coverage-Prüfung (> 80 %), Playwright (WordPress in Docker, Mock-Modus), Makefile, Release-ZIP mit Verifikation, Bundle-Budget, GitHub Actions, SonarQube-Konfiguration.
 - Dokumentation: Plan, ADRs, Datenbankschema, REST-Verträge, Hooks, MVP-Abnahme, Benutzerhandbuch.

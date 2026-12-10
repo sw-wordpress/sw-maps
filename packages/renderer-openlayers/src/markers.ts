@@ -22,11 +22,11 @@ const GLYPHS: Record<string, string> = {
 
 /** Local marker icon as SVG data URI. Colour and glyph name come from validated values only. */
 export function markerSvg(iconName: string, color: string): string {
-  const glyph = GLYPHS[iconName] ?? GLYPHS['pin'];
+  const glyph = GLYPHS[iconName];
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 24 31.5">` +
     `<path d="M12 .8C6.2.8 1.6 5.4 1.6 11.2 1.6 18.7 12 30.7 12 30.7S22.4 18.7 22.4 11.2C22.4 5.4 17.8.8 12 .8z" fill="${color}" stroke="#fff" stroke-width="1.2"/>` +
-    `<g transform="translate(0 2)">${glyph}</g></svg>`;
+    `<g transform="translate(0 2)">${typeof glyph === 'string' ? glyph : GLYPHS['pin']}</g></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
@@ -54,11 +54,13 @@ export function resolveIcon(
     style['color'] ?? categoryStyle['color'] ?? layerStyle['color'],
     DEFAULT_COLOR,
   );
-  // The default icon is no explicit choice: the category's icon applies (so categories differ by shape, not only colour).
+  // The default pin lets the marker inherit an icon from its category or layer.
   const categoryIcon = categoryStyle['icon'];
+  const inheritedIcon =
+    typeof categoryIcon === 'string' && categoryIcon !== '' ? categoryIcon : layerStyle['icon'];
   const chosen =
-    properties.icon === 'builtin:pin' && typeof categoryIcon === 'string' && categoryIcon !== ''
-      ? categoryIcon
+    properties.icon === 'builtin:pin' && typeof inheritedIcon === 'string'
+      ? inheritedIcon
       : properties.icon;
   const name = chosen.startsWith('builtin:') ? chosen.slice(8) : 'pin';
   return { src: markerSvg(name, color), custom: false };

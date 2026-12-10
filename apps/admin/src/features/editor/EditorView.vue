@@ -26,6 +26,7 @@ const tab = ref<'map' | 'feature'>('map');
 const canvas = ref<InstanceType<typeof EditorCanvas> | null>(null);
 const failed = ref(false);
 const importOpen = ref(false);
+const importTargetLayerId = ref<number | null>(null);
 const categoriesOpen = ref(false);
 const canManageCategories = hasCapability(getConfig(), 'swmap_manage_layers');
 const canImport = hasCapability(getConfig(), 'swmap_manage_imports');
@@ -75,8 +76,15 @@ function onDraw(geometry: Geometry): void {
   store.drawn(geometry);
 }
 
-async function onImported(): Promise<void> {
+function openImport(layerId: number | null): void {
+  if (!canImport || store.dirty || store.saving) return;
+  importTargetLayerId.value = layerId;
+  importOpen.value = true;
+}
+
+async function onImported(layerId: number): Promise<void> {
   await load();
+  if (store.doc?.layers.some((layer) => layer.id === layerId)) store.activeLayerId = layerId;
   fitAll();
 }
 
@@ -112,7 +120,7 @@ import DataState from '@/components/ui/DataState.vue';
         :label="t('import.open')"
         :disable="store.dirty || store.saving"
         data-test="import"
-        @click="importOpen = true"
+        @click="openImport(null)"
       >
         <q-tooltip v-if="store.dirty">{{ t('import.saveFirst') }}</q-tooltip>
       </q-btn>
@@ -129,6 +137,7 @@ import DataState from '@/components/ui/DataState.vue';
       v-model="importOpen"
       :map-id="store.doc.map.id"
       :layers="store.doc.layers"
+      :target-layer-id="importTargetLayerId"
       @imported="onImported"
     />
     <EditorToolbar
@@ -150,6 +159,9 @@ import DataState from '@/components/ui/DataState.vue';
         :active-layer-id="store.activeLayerId"
         :selected-id="store.selectedFeatureId"
         :categories="store.categories"
+        :can-import="canImport"
+        :import-disabled="store.dirty || store.saving"
+        @import-layer="openImport"
         @update:active-layer-id="store.activeLayerId = $event"
         @add-layer="store.createLayer(`${t('editor.newLayer')} ${store.doc.layers.length + 1}`)"
         @rename-layer="(id, title) => store.patchLayer(id, { title })"
