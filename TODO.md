@@ -14,7 +14,6 @@ Task-IDs sind stabil. Jede Aufgabe liefert Tests, i18n (de/en), Dokumentation un
 
 - [ ] M4-03: Dokumentation in `docs/` und `pages/`: Installation, Karteneditor, Provider, Datenschutz, Importformate, API, Entwicklung, Fehlerbehebung
 - [ ] M4-04: Übersetzungen de/en vollständig und geprüft; Paritätstests grün
-- [ ] M4-05: Hardening: Dependency-Audit, Lizenzhinweise (`THIRD-PARTY-NOTICES`), SonarQube-Findings triagieren
 - [ ] M4-06: Vollständige E2E-Läufe auf dem Release-Kandidaten ohne Retries
 - [ ] M4-07: Coverage-Nachweis >80 % (PHP und JS/TS getrennt), PHPStan Level 8 ohne Baseline
 - [ ] M4-08: Release-ZIP prüfen (Struktur, Aktivierung, Multisite) und 1.0 freigeben

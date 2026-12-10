@@ -1,10 +1,14 @@
 name: Tests and SonarQube
-# Test suites run on pull requests only (the release workflow runs none).
+# Test suites run on pull requests and after merges to main (the release workflow runs none). The main run gives
+# SonarQube a full analysis of the default branch; pull request analyses only cover new code.
 on:
   pull_request: null
+  push:
+    branches:
+    - main
 
 concurrency:
-  group: tests-pr-${{ github.event.pull_request.number }}
+  group: tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -68,6 +72,8 @@ jobs:
         bash bin/test-js.sh
     - name: Build and check the compressed bundle budget
       run: make build
+    - name: Third-party notices match the bundles
+      run: node scripts/third-party-notices.mjs --check
     - name: Merge lcov coverage
       run: |
         mkdir -p coverage
@@ -135,8 +141,10 @@ jobs:
     - php
     - frontend
     if: |-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event_name == 'push' || (
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login != 'dependabot[bot]'
+      )
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

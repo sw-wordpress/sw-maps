@@ -11,3 +11,5 @@
 - [x] M4-01: Migration aus WP Go Maps und MapPress (Leaflet Map bewusst nicht, zu geringer Funktionsumfang) als eigener Menüpunkt mit Vorschau, Hinweisen und Migrationsprotokoll. [Anleitung](pages/migration.md), [REST](docs/rest-api.md#migration-m4).
 
 - [x] M4-02: Hook-API Version 1 mit Versionierungsregel, `swmap_import_completed` für alle Importwege, Contract-Tests (`tests/wp/tests/HooksContractTest.php`). Registrierbare Datenquellen nach 1.0 verschoben ([BACKLOG §6](docs/BACKLOG.md)). [Hooks](docs/hooks.md).
+
+- [x] M4-05: Hardening: Audits ohne Befunde, `THIRD-PARTY-NOTICES.txt` aus den tatsächlich gebündelten Modulen (in CI und Release-Build geprüft), SonarQube-Analyse auch für `main` (bisher nur PRs; offene Issues/Hotspots: keine). [Abhängigkeiten](docs/dependencies.md#lizenzhinweise-m4-05).

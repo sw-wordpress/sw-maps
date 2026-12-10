@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { quasar, transformAssetUrls } from '@quasar/vite-plugin';
 import { swmapScope } from './tools/postcssScope.ts';
+import { thirdParty } from '../../scripts/vite-third-party.mjs';
 
 /** Ship only the woff2 icon font (all supported browsers). */
 function woff2Only() {
@@ -42,7 +43,13 @@ const alias = {
 
 export default defineConfig({
   base: './',
-  plugins: [isolatedEntry, woff2Only(), vue({ template: { transformAssetUrls } }), quasar()],
+  plugins: [
+    isolatedEntry,
+    woff2Only(),
+    vue({ template: { transformAssetUrls } }),
+    quasar(),
+    thirdParty('admin'),
+  ],
   resolve: { alias },
   css: { postcss: { plugins: [swmapScope()] } },
   // Dev server (mock mode): scan every view and the renderer package at startup so that no dependency is discovered late,
@@ -85,7 +92,12 @@ export default defineConfig({
       // All productive sources, including files no test imports. The strict > 80 % gate is enforced by
       // scripts/check-coverage.mjs, because Vitest thresholds accept exactly 80 %.
       allowExternal: true,
-      include: ['src/**/*.{ts,vue}', '../../assets/js/swmaps-updates.js'],
+      include: [
+        'src/**/*.{ts,vue}',
+        '../../assets/js/swmaps-updates.js',
+        '../../scripts/vite-third-party.mjs',
+        '../../scripts/third-party-notices.mjs',
+      ],
       exclude: ['src/**/*.d.ts'],
       reporter: ['text-summary', 'json-summary', ['lcov', { projectRoot: '../..' }]],
       reportsDirectory: 'coverage',

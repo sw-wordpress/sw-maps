@@ -17,12 +17,14 @@ echo ">> building the frontend bundle"
 echo ">> building the admin app"
 (cd "$ROOT/apps/admin" && npm ci --no-audit --no-fund --ignore-scripts && npm run build)
 node "$ROOT/bin/check-bundle-size.mjs"
+# The licence notices must describe exactly the bundles that are shipped.
+node "$ROOT/scripts/third-party-notices.mjs" --check
 
 echo ">> assembling plugin tree"
 mkdir -p "$STAGE/$NAME"
 cd "$ROOT"
 # Include only runtime trees and entry points. Build outputs are regenerated above.
-rsync -aR LICENSE README.md sw-maps.php uninstall.php assets/admin assets/frontend \
+rsync -aR LICENSE THIRD-PARTY-NOTICES.txt README.md sw-maps.php uninstall.php assets/admin assets/frontend \
   assets/js/swmaps-updates.js blocks languages packages/core/src packages/wordpress/src "$STAGE/$NAME/"
 
 for font in inter jetbrains-mono; do
