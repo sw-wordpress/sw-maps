@@ -25,6 +25,7 @@ Nicht übernommen: Backup/Restore-Logik, Restore-App, Update-Mechanismus (X-01).
 - `THIRD-PARTY-NOTICES.txt` listet alle Fremdbibliotheken und Schriften, die in `assets/admin` und `assets/frontend` ausgeliefert werden, mit vollständigem Lizenztext. Grundlage sind die tatsächlich gebündelten Module und Assets, keine `npm ls`-Liste: `scripts/vite-third-party.mjs` schreibt beim Build `build/third-party/*.json`, `node scripts/third-party-notices.mjs` erzeugt daraus die Datei.
 - Nach Abhängigkeitsänderungen `make build` und `node scripts/third-party-notices.mjs` ausführen. CI (`--check` nach `make build`) und `bin/build-zip.sh` brechen ab, wenn die Datei nicht zu den Bundles passt; `bin/verify-zip.sh` verlangt sie im ZIP.
 - Pakete ohne eigene Lizenzdatei brauchen den Upstream-Text unter `scripts/third-party-licenses/<paket>.txt` (derzeit `pmtiles`, aus dem PMTiles-Repository).
+- Tests: `apps/admin/tests/third-party-notices.test.ts` (Fixtures für Paketerkennung, verschachtelte Lizenzen, Ersatztexte, veraltete Datei); beide Skripte zählen zur JS-Coverage.
 
 ## Audits und SonarQube (M4-05)
 - `composer audit --locked` und `npm audit` laufen in jedem PR und täglich (`security-audit.yml`). Stand der Prüfung: keine Befunde in Composer, Admin-App, Renderer, Kartenverträgen und E2E.

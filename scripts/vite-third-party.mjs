@@ -31,8 +31,27 @@ export function licenseDir(id) {
   return root;
 }
 
-/** @param {string} name record name (one per bundle) */
-export function thirdParty(name) {
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * Licence directories of everything in a Rollup bundle: modules of chunks and the source files of assets.
+ * @param {Record<string, any>} bundle
+ * @param {string} root Vite root (asset file names are relative to it)
+ */
+export function collect(bundle, root) {
+  const files = [];
+  for (const output of Object.values(bundle)) {
+    if (output.type === 'chunk') files.push(...(output.moduleIds ?? Object.keys(output.modules)));
+    else files.push(...(output.originalFileNames ?? []).map((f) => resolve(root, f)));
+  }
+  return [...new Set(files.map(licenseDir).filter((d) => d !== null))].sort(byText);
+}
+
+/**
+ * @param {string} name record name (one per bundle)
+ * @param {string} [target] directory for the record
+ */
+export function thirdParty(name, target = resolve(ROOT, 'build/third-party')) {
   let root = process.cwd();
   return {
     name: 'swmap-third-party',
@@ -41,15 +60,8 @@ export function thirdParty(name) {
       root = config.root;
     },
     generateBundle(_options, bundle) {
-      const files = [];
-      for (const output of Object.values(bundle)) {
-        if (output.type === 'chunk') files.push(...(output.moduleIds ?? Object.keys(output.modules)));
-        else files.push(...(output.originalFileNames ?? []).map((f) => resolve(root, f)));
-      }
-      const dirs = new Set(files.map(licenseDir).filter((d) => d !== null));
-      const target = resolve(ROOT, 'build/third-party');
       mkdirSync(target, { recursive: true });
-      writeFileSync(resolve(target, `${name}.json`), JSON.stringify([...dirs].sort(), null, 2) + '\n');
+      writeFileSync(resolve(target, `${name}.json`), JSON.stringify(collect(bundle, root), null, 2) + '\n');
     },
   };
 }
