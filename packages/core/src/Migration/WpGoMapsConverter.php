@@ -64,7 +64,8 @@ final class WpGoMapsConverter implements ConverterInterface
         }
         foreach (self::rows($raw, 'rectangles') as $r) {
             $style = $draft->style($r['linecolor'] ?? null, $r['color'] ?? null, $r['lineopacity'] ?? null, $r['opacity'] ?? null, $r['linethickness'] ?? null);
-            $draft->rectangle('wpgmza-rectangle-' . self::id($r), $r['lat1'] ?? null, $r['lng1'] ?? null, $r['lat2'] ?? null, $r['lng2'] ?? null, self::text($r, 'name'), $style);
+            // cornerA is the north-west, cornerB the south-east corner.
+            $draft->rectangle('wpgmza-rectangle-' . self::id($r), $r['lat2'] ?? null, $r['lng1'] ?? null, $r['lat1'] ?? null, $r['lng2'] ?? null, self::text($r, 'name'), $style);
         }
 
         return $draft->finish($id, $raw['title'] ?? '');

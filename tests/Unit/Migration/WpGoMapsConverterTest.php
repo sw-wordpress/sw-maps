@@ -135,7 +135,7 @@ final class WpGoMapsConverterTest extends TestCase
                 ['id' => '2', 'lat' => '51', 'lng' => '13', 'radius' => '0'],
             ],
             'rectangles' => [
-                ['id' => '1', 'name' => 'Rechteck', 'lat1' => '51.2', 'lng1' => '13.4', 'lat2' => '51.0', 'lng2' => '13.0'],
+                ['id' => '1', 'name' => 'Rechteck', 'lat1' => '51.2', 'lng1' => '13.0', 'lat2' => '51.0', 'lng2' => '13.4'],
                 ['id' => '2', 'lat1' => null, 'lng1' => '13', 'lat2' => '51', 'lng2' => '13'],
             ],
         ]));
