@@ -143,7 +143,8 @@ final class MapDraft
 
             return;
         }
-        $limit = Coordinate::MAX_LATITUDE;
+        // Rounded down to the stored precision, so rounding cannot push the boundary out of range.
+        $limit = floor(Coordinate::MAX_LATITUDE * 1e7) / 1e7;
         $ring = [];
         for ($i = 0; $i < self::CIRCLE_SEGMENTS; ++$i) {
             $angle = 2 * M_PI * $i / self::CIRCLE_SEGMENTS;
