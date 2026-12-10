@@ -13,3 +13,5 @@
 - [x] M4-02: Hook-API Version 1 mit Versionierungsregel, `swmap_import_completed` für alle Importwege, Contract-Tests (`tests/wp/tests/HooksContractTest.php`). Registrierbare Datenquellen nach 1.0 verschoben ([BACKLOG §6](docs/BACKLOG.md)). [Hooks](docs/hooks.md).
 
 - [x] M4-05: Hardening: Audits ohne Befunde, `THIRD-PARTY-NOTICES.txt` aus den tatsächlich gebündelten Modulen (in CI und Release-Build geprüft), SonarQube-Analyse auch für `main` (bisher nur PRs; offene Issues/Hotspots: keine). [Abhängigkeiten](docs/dependencies.md#lizenzhinweise-m4-05).
+
+- [x] M4-03: Dokumentation: [Importformate](pages/import-formats.md), [Fehlerbehebung](pages/troubleshooting.md), [Für Entwickler](pages/developers.md); Installation, README und Entwicklungsdoku aktualisiert.
