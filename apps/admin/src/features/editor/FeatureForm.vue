@@ -374,35 +374,37 @@ async function chooseImage(): Promise<void> {
         @click="chooseIcon"
       />
     </div>
-    <div class="swmap-field">
-      <div class="text-caption">{{ colorLabel }}</div>
-      <input
-        type="color"
-        :value="form.color"
-        :aria-label="colorLabel"
-        data-test="color"
-        @change="commitColor(($event.target as HTMLInputElement).value)"
-      />
-    </div>
-    <div v-if="isArea" class="swmap-field">
-      <div class="text-caption">{{ t('feature.fillColor') }}</div>
-      <input
-        type="color"
-        :value="ownFill ? form.fillColor : form.color"
-        :aria-label="t('feature.fillColor')"
-        data-test="fill-color"
-        @change="commitFillColor(($event.target as HTMLInputElement).value)"
-      />
-      <q-btn
-        v-if="ownFill"
-        flat
-        dense
-        no-caps
-        size="sm"
-        :label="t('feature.fillFromOutline')"
-        data-test="fill-color-reset"
-        @click="commitFillColor(null)"
-      />
+    <div class="swmap-field row q-gutter-x-lg">
+      <div>
+        <div class="text-caption">{{ colorLabel }}</div>
+        <input
+          type="color"
+          :value="form.color"
+          :aria-label="colorLabel"
+          data-test="color"
+          @change="commitColor(($event.target as HTMLInputElement).value)"
+        />
+      </div>
+      <div v-if="isArea">
+        <div class="text-caption">{{ t('feature.fillColor') }}</div>
+        <input
+          type="color"
+          :value="ownFill ? form.fillColor : form.color"
+          :aria-label="t('feature.fillColor')"
+          data-test="fill-color"
+          @change="commitFillColor(($event.target as HTMLInputElement).value)"
+        />
+        <q-btn
+          v-if="ownFill"
+          flat
+          dense
+          no-caps
+          size="sm"
+          :label="t('feature.fillFromOutline')"
+          data-test="fill-color-reset"
+          @click="commitFillColor(null)"
+        />
+      </div>
     </div>
     <template v-if="isLine">
       <q-input

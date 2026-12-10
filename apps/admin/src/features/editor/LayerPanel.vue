@@ -371,41 +371,43 @@ function askDelete(layer: LayerData): void {
           data-test="layer-marker-icon"
           @update:model-value="commitMarkerIcon(layer, $event)"
         />
-        <div class="q-mt-sm">
-          <div class="text-caption">{{ t('feature.color') }}</div>
-          <input
-            type="color"
-            :value="layerColor(layer)"
-            :aria-label="t('feature.color')"
-            data-test="layer-color"
-            @change="commitLayerValue(layer, 'color', ($event.target as HTMLInputElement).value)"
-          />
-        </div>
-        <div class="q-mt-sm">
-          <div class="text-caption">{{ t('feature.fillColor') }}</div>
-          <input
-            type="color"
-            :value="
-              typeof layer.style['fillColor'] === 'string'
-                ? layer.style['fillColor']
-                : layerColor(layer)
-            "
-            :aria-label="t('feature.fillColor')"
-            data-test="layer-fill-color"
-            @change="
-              commitLayerValue(layer, 'fillColor', ($event.target as HTMLInputElement).value)
-            "
-          />
-          <q-btn
-            v-if="typeof layer.style['fillColor'] === 'string'"
-            flat
-            dense
-            no-caps
-            size="sm"
-            :label="t('feature.fillFromColor')"
-            data-test="layer-fill-color-reset"
-            @click="commitLayerValue(layer, 'fillColor', null)"
-          />
+        <div class="q-mt-sm row q-gutter-x-lg">
+          <div>
+            <div class="text-caption">{{ t('feature.color') }}</div>
+            <input
+              type="color"
+              :value="layerColor(layer)"
+              :aria-label="t('feature.color')"
+              data-test="layer-color"
+              @change="commitLayerValue(layer, 'color', ($event.target as HTMLInputElement).value)"
+            />
+          </div>
+          <div>
+            <div class="text-caption">{{ t('feature.fillColor') }}</div>
+            <input
+              type="color"
+              :value="
+                typeof layer.style['fillColor'] === 'string'
+                  ? layer.style['fillColor']
+                  : layerColor(layer)
+              "
+              :aria-label="t('feature.fillColor')"
+              data-test="layer-fill-color"
+              @change="
+                commitLayerValue(layer, 'fillColor', ($event.target as HTMLInputElement).value)
+              "
+            />
+            <q-btn
+              v-if="typeof layer.style['fillColor'] === 'string'"
+              flat
+              dense
+              no-caps
+              size="sm"
+              :label="t('feature.fillFromColor')"
+              data-test="layer-fill-color-reset"
+              @click="commitLayerValue(layer, 'fillColor', null)"
+            />
+          </div>
         </div>
       </div>
       <q-btn
