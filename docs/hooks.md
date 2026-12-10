@@ -1,10 +1,11 @@
-# PHP-API und Hooks (M0-07)
+# PHP-API und Hooks
 
-Stabilität: nur hier dokumentierte Symbole sind öffentlich. Änderungen werden im Changelog versioniert.
+Hook-API-Version: 1 (`SWMaps\WordPress\Events::API_VERSION`, auch als `version` in den Daten von `swmap_import_completed`).
+
+Stabilität: Öffentlich sind nur die hier dokumentierten Symbole. Innerhalb einer Version kommen höchstens neue Hooks, Argumente am Ende oder neue Schlüssel in Datenarrays hinzu. Entfernen, Umbenennen oder Ändern von Typen erhöht die Version und steht im Changelog; der alte Vertrag bleibt mindestens ein Minor-Release lang als veraltet erhalten. `HooksContractTest` prüft, dass Doku und Code dieselben Hooks enthalten und die Datenverträge eingehalten werden.
 
 ```php
 swmap_render_map( int $map_id, array $options = array() ): string;
-swmap_register_source( string $id, \SWMaps\Core\Contracts\MapSourceInterface $source ): void; // M2
 ```
 `swmap_render_map` gibt HTML zurück (leerer String, wenn die Karte nicht existiert oder nicht öffentlich ist; Entwürfe nur bei `swmap_edit_maps`). Erlaubte `$options`: `height` (CSS-Länge), `aspect_ratio`, `lazy` (bool), `click_to_load` (bool), `list` (bool).
 
@@ -13,8 +14,7 @@ swmap_register_source( string $id, \SWMaps\Core\Contracts\MapSourceInterface $so
 |---|---|---|---|
 | `swmap_map_published` | action | `int $map_id` | nach Commit, wenn Status auf `published` wechselt |
 | `swmap_layer_updated` | action | `int $layer_id, int $map_id` | nach Commit |
-| `swmap_import_completed` | action | `array $report` | nach Commit (M2) |
-| `swmap_register_sources` | action | – | Quellenregistrierung (M2) |
+| `swmap_import_completed` | action | `array $report` | nach Commit eines Imports (Datei, Plugin-Datei, Migration; nicht bei der Vorschau) |
 | `swmap_render_options` | filter | `array $options, int $map_id` | vor dem Rendern |
 | `swmap_consent_category` | filter | `string\|null $category` | WP-Consent-API-Kategorie für Kacheln (Standard `marketing`; `null` schaltet die Sperre ab) |
 | `swmap_consent_api_active` | filter | `bool $active` | Ob eine Consent-Implementierung vorhanden ist (Standard: `function_exists( 'wp_has_consent' )`) |
@@ -22,6 +22,10 @@ swmap_register_source( string $id, \SWMaps\Core\Contracts\MapSourceInterface $so
 | `swmap_simplify_tolerance` | filter | `float $tolerance, float\|null $zoom` | Toleranz in Grad für die Vereinfachung (Standard ≈ ein Pixel bei Zoom 14 bzw. beim Zoom der AJAX-Anfrage) |
 | `swmap_resolve_host` | filter | `array\|null $addresses, string $host` | Ersetzt die DNS-Auflösung des SSRF-Schutzes (Tests, besondere DNS-Setups); `null` = Systemresolver |
 | `swmap_can_edit_map` | filter | `bool $allowed, int $map_id, int $user_id` | Schränkt ein, wer eine Karte bearbeiten darf (erweitert nie) |
+
+`$report` von `swmap_import_completed`: `version` (int), `kind` (`file`, `package` oder `migration`), `map_ids` (list<int>: Karten, die Daten erhalten haben), `layer_ids` (list<int>), `created`, `updated`, `skipped` (int: angelegte, aktualisierte und ausgelassene Objekte) und `user_id` (int, 0 bei WP-CLI ohne Benutzer).
+
+Registrierbare Datenquellen (`swmap_register_source()`, `swmap_register_sources`) sind nicht Teil von 1.0, siehe [BACKLOG](BACKLOG.md).
 
 Fehlerrichtlinie: Events erst nach konsistentem Commit; Exceptions in Drittanbieter-Callbacks werden protokolliert und brechen abgeschlossene Operationen nicht ab.
 

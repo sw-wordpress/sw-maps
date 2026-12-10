@@ -98,10 +98,24 @@ final class MigrationServiceTest extends TestCase
         self::assertCount(1, $layers);
         self::assertSame(1, $this->f->features->count($layers[0]->id));
         self::assertSame($first['id'], $this->log->find(MigrationSource::MapPress, 2));
+        $second = $report['maps'][1]['id'];
+        self::assertSame(
+            sprintf('import:migration:%d,%d:%d,%d:3:0:0', $first['id'], $second, $layers[0]->id, $this->f->layers->forMap($second)[0]->id),
+            end($this->f->events->log)
+        );
         self::assertSame($report['maps'][1]['id'], $this->log->find(MigrationSource::MapPress, 1));
 
         $overview = $service->overview();
         self::assertSame($report['maps'][1]['id'], $overview[1]['maps'][0]['migrated_map_id']);
+    }
+
+    public function testTheImportEventCountsWhatTheConversionLeftOut(): void
+    {
+        $raw = ['title' => 'Lücken', 'obj' => json_encode(['pois' => [['point' => ['lat' => 51, 'lng' => 13]], ['point' => null]]])];
+        $report = $this->service([1 => $raw])->migrate(MigrationSource::MapPress, [1], 1);
+
+        self::assertSame(1, $report['maps'][0]['skipped']);
+        self::assertStringEndsWith(':1:0:1', (string) end($this->f->events->log));
     }
 
     public function testARememberedMapThatWasDeletedCountsAsNotMigrated(): void

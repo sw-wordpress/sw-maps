@@ -188,6 +188,7 @@ final class MigrationTest extends SwMapsTestCase {
 		$wpdb->query( "CREATE TABLE {$wpdb->prefix}wpgmza_circles (id int NOT NULL, map_id int NOT NULL)" ); // phpcs:ignore
 		$this->as_role( 'administrator' );
 		$suppress = $wpdb->suppress_errors( true );
+		$previous = ini_set( 'error_log', '/dev/null' );
 		$response = $this->rest(
 			'POST',
 			'/migrations',
@@ -197,6 +198,7 @@ final class MigrationTest extends SwMapsTestCase {
 			)
 		);
 		$wpdb->suppress_errors( $suppress );
+		ini_set( 'error_log', (string) $previous );
 		$this->assertSame( 500, $response->get_status() );
 		$this->assertSame( 0, (int) $this->rest( 'GET', '/maps' )->get_headers()['X-WP-Total'] );
 	}
@@ -204,6 +206,13 @@ final class MigrationTest extends SwMapsTestCase {
 	public function test_mappress_map_is_migrated(): void {
 		$this->create_sources();
 		$this->as_role( 'administrator' );
+		$kinds = array();
+		add_action(
+			'swmap_import_completed',
+			static function ( $report ) use ( &$kinds ): void {
+				$kinds[] = $report['kind'];
+			}
+		);
 		$response = $this->rest(
 			'POST',
 			'/migrations',
@@ -214,6 +223,8 @@ final class MigrationTest extends SwMapsTestCase {
 		);
 		$this->assertSame( 201, $response->get_status() );
 		$this->assertSame( 'Ausflüge', $response->get_data()['maps'][0]['title'] );
+		$this->assertSame( array( 'migration' ), $kinds );
+		remove_all_actions( 'swmap_import_completed' );
 	}
 
 	public function test_invalid_requests_are_rejected(): void {

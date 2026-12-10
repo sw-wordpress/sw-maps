@@ -64,6 +64,7 @@ Erst bei realem Bedarf (Importe, die die synchronen Limits sprengen, große Expo
 
 ## 6. Dynamische Daten und Integrationen
 
+- Registrierbare Datenquellen als öffentliche API (`swmap_register_source( string $id, MapSourceInterface $source )`, Action `swmap_register_sources`), aus 1.0 bewusst herausgenommen: neuer Layertyp „Quelle“ (`swmap_layers.source_config_json` ist vorbereitet), Auswahl im Editor, Ausgabe im Viewer und im AJAX-Modus, Caching nach `updated_at`, Rechtemodell (Quellen dürfen keine nicht freigegebenen Daten veröffentlichen). Vertrag vor der Umsetzung versioniert in `docs/hooks.md` festlegen; die Adapter unten bauen darauf auf.
 - WordPress Posts/CPTs, ACF-Felder, WooCommerce-Standorte, mehrsprachige Inhalte und externe JSON/GeoJSON-Daten als optionale Adapter: Feldzuordnung, stabile externe IDs, Synchronisationsintervalle, Fehlerstatus, last-known-good-Daten.
 - Remote-Fetches mit SSRF-Schutz, Host-Allowlist, Redirect-Prüfung, Größen-/Zeitlimits und geschützten Credentials; keine beliebigen URLs aus öffentlichen Requests.
 - Live-Layer über autorisierte Datenquellen mit Zeitstempel, Aktualisierungsintervall, Ablauf und sichtbarem stale-Status; keine heimliche Ortung. Rechtsgrundlage und Aufbewahrung vorab definieren.

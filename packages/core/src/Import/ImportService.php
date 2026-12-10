@@ -157,6 +157,7 @@ final class ImportService
             return $target->id;
         });
         $this->events->layerUpdated($layerId, $mapId);
+        $this->events->importCompleted(new ImportCompleted(ImportKind::File, [$mapId], [$layerId], $creates, $updates, $errorCount));
         $report['layer_id'] = $layerId;
         $report['imported'] = true;
 

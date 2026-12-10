@@ -12,7 +12,6 @@ Task-IDs sind stabil. Jede Aufgabe liefert Tests, i18n (de/en), Dokumentation un
 
 ## M4 – Vorbereitung 1.0 (P§16 Phase 4)
 
-- [ ] M4-02: Integrationshooks (`swmap_register_sources`, `swmap_map_published`, `swmap_layer_updated`, `swmap_import_completed`) dokumentieren, versionieren und mit Contract-Tests absichern
 - [ ] M4-03: Dokumentation in `docs/` und `pages/`: Installation, Karteneditor, Provider, Datenschutz, Importformate, API, Entwicklung, Fehlerbehebung
 - [ ] M4-04: Übersetzungen de/en vollständig und geprüft; Paritätstests grün
 - [ ] M4-05: Hardening: Dependency-Audit, Lizenzhinweise (`THIRD-PARTY-NOTICES`), SonarQube-Findings triagieren

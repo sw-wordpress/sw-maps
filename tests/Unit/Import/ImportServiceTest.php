@@ -55,6 +55,7 @@ final class ImportServiceTest extends TestCase
         self::assertSame(['A', 'a1'], [$features[0]->properties->title, $features[0]->externalId]);
         self::assertNull($features[1]->properties->link);
         self::assertContains('layer:' . $layers[0]->id . ':' . $this->mapId, $this->f->events->log);
+        self::assertSame('import:file:' . $this->mapId . ':' . $layers[0]->id . ':2:0:0', end($this->f->events->log), 'after the layer event');
     }
 
     public function testDryRunWritesNothing(): void
@@ -65,6 +66,7 @@ final class ImportServiceTest extends TestCase
         self::assertSame(['title' => 'name'], $report['mapping']);
         self::assertSame([], $this->f->layers->forMap($this->mapId));
         self::assertSame(0, $this->f->tx->runs);
+        self::assertSame([], $this->f->events->log);
     }
 
     public function testGeoJsonFilterAndLayerNameAreSharedByPreviewAndImport(): void

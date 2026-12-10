@@ -9,3 +9,5 @@
 - [x] X-05: GeoJSON-Eigenschaftsfilter und Layernamenvorlagen mit responsiver Importvorschau. [Anleitung im Karteneditor](pages/editor.md#geojson-nach-eigenschaften-filtern).
 
 - [x] M4-01: Migration aus WP Go Maps und MapPress (Leaflet Map bewusst nicht, zu geringer Funktionsumfang) als eigener Menüpunkt mit Vorschau, Hinweisen und Migrationsprotokoll. [Anleitung](pages/migration.md), [REST](docs/rest-api.md#migration-m4).
+
+- [x] M4-02: Hook-API Version 1 mit Versionierungsregel, `swmap_import_completed` für alle Importwege, Contract-Tests (`tests/wp/tests/HooksContractTest.php`). Registrierbare Datenquellen nach 1.0 verschoben ([BACKLOG §6](docs/BACKLOG.md)). [Hooks](docs/hooks.md).
