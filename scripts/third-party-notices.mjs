@@ -3,14 +3,17 @@
 // --check fails when the file does not match the bundles (run after `make build`).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LICENSE_FILE, packageDir } from './vite-third-party.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const RECORDS = resolve(ROOT, 'build/third-party');
-const OVERRIDES = resolve(ROOT, 'scripts/third-party-licenses');
+const DEFAULTS = {
+  records: resolve(ROOT, 'build/third-party'),
+  overrides: resolve(ROOT, 'scripts/third-party-licenses'),
+  bundles: ['admin', 'frontend'],
+};
 const OUTPUT = resolve(ROOT, 'THIRD-PARTY-NOTICES.txt');
-const BUNDLES = ['admin', 'frontend'];
+const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 function source(pkg) {
   const repo = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
@@ -22,18 +25,23 @@ function source(pkg) {
     .replace(/^github:/, 'https://github.com/');
 }
 
-function licenseText(dir, name) {
+function licenseText(dir, name, overrides) {
   const file = readdirSync(dir).find((f) => LICENSE_FILE.test(f));
   if (file) return readFileSync(resolve(dir, file), 'utf8');
-  const override = resolve(OVERRIDES, `${name.replace('/', '__')}.txt`);
+  const override = resolve(overrides, `${name.replace('/', '__')}.txt`);
   if (existsSync(override)) return readFileSync(override, 'utf8');
   throw new Error(`No licence text for ${name}: add ${relative(ROOT, override)} from the upstream repository.`);
 }
 
-export function notices() {
+/**
+ * Text of THIRD-PARTY-NOTICES.txt for the recorded bundles.
+ * @param {{records?: string, overrides?: string, bundles?: string[]}} [options]
+ */
+export function notices(options = {}) {
+  const { records, overrides, bundles } = { ...DEFAULTS, ...options };
   const entries = new Map();
-  for (const bundle of BUNDLES) {
-    const record = resolve(RECORDS, `${bundle}.json`);
+  for (const bundle of bundles) {
+    const record = resolve(records, `${bundle}.json`);
     if (!existsSync(record)) throw new Error(`${relative(ROOT, record)} is missing: run "make build" first.`);
     for (const dir of JSON.parse(readFileSync(record, 'utf8'))) {
       const root = packageDir(`${dir}/x`);
@@ -44,14 +52,14 @@ export function notices() {
         title: `${pkg.name} ${pkg.version}${part ? ` (${part})` : ''}`,
         license: part ? 'see licence text' : (pkg.license ?? 'see licence text'),
         source: source(pkg),
-        text: licenseText(dir, pkg.name).trim(),
+        text: licenseText(dir, pkg.name, overrides).trim(),
         bundles: new Set(),
       };
       entry.bundles.add(bundle);
       entries.set(key, entry);
     }
   }
-  const sorted = [...entries.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, e]) => e);
+  const sorted = [...entries.entries()].sort(([a], [b]) => byText(a, b)).map(([, e]) => e);
   const line = '-'.repeat(78);
   const parts = [
     'SW Maps – third-party notices',
@@ -64,20 +72,31 @@ export function notices() {
   for (const e of sorted) {
     parts.push(line, e.title, `License: ${e.license}`);
     if (e.source) parts.push(`Source: ${e.source}`);
-    parts.push(`Used in: ${[...e.bundles].sort().join(', ')}`, '', e.text, '');
+    parts.push(`Used in: ${[...e.bundles].sort(byText).join(', ')}`, '', e.text, '');
   }
   return parts.join('\n');
 }
 
-const content = notices();
-if (process.argv.includes('--check')) {
-  const current = existsSync(OUTPUT) ? readFileSync(OUTPUT, 'utf8') : '';
-  if (current !== content) {
-    console.error('THIRD-PARTY-NOTICES.txt is out of date: run "node scripts/third-party-notices.mjs" after "make build".');
-    process.exit(1);
+/**
+ * Writes the notices, or with check only compares them. Returns the exit code.
+ * @param {{check?: boolean, output?: string, log?: (m: string) => void, error?: (m: string) => void}} [options]
+ */
+export function run({ check = false, output = OUTPUT, log = console.log, error = console.error, ...rest } = {}) {
+  const content = notices(rest);
+  if (check) {
+    const current = existsSync(output) ? readFileSync(output, 'utf8') : '';
+    if (current !== content) {
+      error('THIRD-PARTY-NOTICES.txt is out of date: run "node scripts/third-party-notices.mjs" after "make build".');
+      return 1;
+    }
+    log('THIRD-PARTY-NOTICES.txt is up to date');
+    return 0;
   }
-  console.log('THIRD-PARTY-NOTICES.txt is up to date');
-} else {
-  writeFileSync(OUTPUT, content);
-  console.log(`wrote ${relative(ROOT, OUTPUT)}`);
+  writeFileSync(output, content);
+  log(`wrote ${relative(ROOT, output)}`);
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = run({ check: process.argv.includes('--check') });
 }
