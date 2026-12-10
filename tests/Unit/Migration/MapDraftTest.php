@@ -88,8 +88,11 @@ final class MapDraftTest extends TestCase
 
     public function testCircleNearThePoleIsClampedAndHugeCirclesAreRejected(): void
     {
-        $geometry = self::circleGeometry(85.0, 10.0, 5000);
-        self::assertLessThanOrEqual(85.0511287798066, max(array_column($geometry['coordinates'][0], 1)));
+        foreach ([85.0, -85.0] as $lat) {
+            $geometry = self::circleGeometry($lat, 10.0, 10000);
+            $lats = array_map('abs', array_column($geometry['coordinates'][0], 1));
+            self::assertSame(85.0511287, max($lats));
+        }
 
         $draft = new MapDraft(MigrationSource::MapPress);
         $draft->circle('c', 80, 0, 5_000_000, []);
