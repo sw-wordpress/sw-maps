@@ -119,7 +119,6 @@ final class MigrationTest extends SwMapsTestCase {
 				'unsupported_objects' => 1,
 				'html_removed'        => 1,
 				'unapproved_skipped'  => 1,
-				'colors_merged'       => 1,
 				'shape_approximated'  => 2,
 			),
 			$wpgm['maps'][0]['notices']

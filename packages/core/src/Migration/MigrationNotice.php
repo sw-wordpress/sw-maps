@@ -28,8 +28,6 @@ enum MigrationNotice: string
     case CategoriesNotMigrated = 'categories_not_migrated';
     /** A circle or rectangle became a polygon. */
     case ShapeApproximated = 'shape_approximated';
-    /** Different line and fill colours were merged into one colour. */
-    case ColorsMerged = 'colors_merged';
     /** A KML file linked to the map was not migrated. */
     case KmlNotMigrated = 'kml_not_migrated';
     /** Objects SW Maps has no counterpart for (labels, image overlays, heatmaps) were left out. */

@@ -35,6 +35,7 @@ const form = reactive({
   lon: 0,
   lat: 0,
   color: '#c0392b',
+  fillColor: '#c0392b',
   weight: 3,
   opacity: 1,
   fillOpacity: 0.25,
@@ -51,6 +52,7 @@ const MAX_FIELDS = 10;
 const isPoint = computed(() => props.feature.geometry.type === 'Point');
 const isArea = computed(() => /Polygon$/.test(props.feature.geometry.type));
 const isLine = computed(() => !isPoint.value && !/^MultiPoint$/.test(props.feature.geometry.type));
+const colorLabel = computed(() => t(isArea.value ? 'feature.outlineColor' : 'feature.color'));
 const lengthLabel = computed(() => {
   const meters = lineLengthMeters(props.feature.geometry);
   if (meters <= 0) return '';
@@ -103,6 +105,7 @@ watch(
     form.address = f.properties.address;
     form.link = f.properties.link ?? '';
     form.color = safeColor(f.style['color'], '#c0392b');
+    form.fillColor = safeColor(f.style['fillColor'], form.color);
     fieldRows.value = (f.properties.fields ?? []).map((row) => ({ ...row }));
     form.weight = styleNumber('weight', 3, f);
     form.opacity = styleNumber('opacity', 1, f);
@@ -164,6 +167,16 @@ function commitCoordinates(): void {
 function commitColor(value: string): void {
   form.color = value;
   emit('patch', { style: { ...props.feature.style, color: value } });
+}
+
+/** Without its own fill colour an area is filled with its outline colour. */
+const ownFill = computed(() => typeof props.feature.style['fillColor'] === 'string');
+
+function commitFillColor(value: string | null): void {
+  const style = { ...props.feature.style };
+  if (value === null) delete style['fillColor'];
+  else style['fillColor'] = value;
+  emit('patch', { style });
 }
 
 async function chooseIcon(): Promise<void> {
@@ -362,13 +375,33 @@ async function chooseImage(): Promise<void> {
       />
     </div>
     <div class="swmap-field">
-      <div class="text-caption">{{ t('feature.color') }}</div>
+      <div class="text-caption">{{ colorLabel }}</div>
       <input
         type="color"
         :value="form.color"
-        :aria-label="t('feature.color')"
+        :aria-label="colorLabel"
         data-test="color"
         @change="commitColor(($event.target as HTMLInputElement).value)"
+      />
+    </div>
+    <div v-if="isArea" class="swmap-field">
+      <div class="text-caption">{{ t('feature.fillColor') }}</div>
+      <input
+        type="color"
+        :value="ownFill ? form.fillColor : form.color"
+        :aria-label="t('feature.fillColor')"
+        data-test="fill-color"
+        @change="commitFillColor(($event.target as HTMLInputElement).value)"
+      />
+      <q-btn
+        v-if="ownFill"
+        flat
+        dense
+        no-caps
+        size="sm"
+        :label="t('feature.fillFromOutline')"
+        data-test="fill-color-reset"
+        @click="commitFillColor(null)"
       />
     </div>
     <template v-if="isLine">

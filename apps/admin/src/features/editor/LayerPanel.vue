@@ -120,9 +120,19 @@ function removeRule(layer: LayerData, index: number): void {
   );
 }
 
-function commitLayerValue(layer: LayerData, key: 'color' | 'dash', value: string): void {
-  emit('style-layer', layer.id, { ...layer.style, [key]: value });
+function commitLayerValue(
+  layer: LayerData,
+  key: 'color' | 'fillColor' | 'dash',
+  value: string | null,
+): void {
+  const style = { ...layer.style };
+  if (value === null) delete style[key];
+  else style[key] = value;
+  emit('style-layer', layer.id, style);
 }
+
+const layerColor = (layer: LayerData): string =>
+  typeof layer.style['color'] === 'string' ? layer.style['color'] : '#c0392b';
 
 function commitMarkerIcon(layer: LayerData, icon: string | null): void {
   const style = { ...layer.style };
@@ -365,10 +375,36 @@ function askDelete(layer: LayerData): void {
           <div class="text-caption">{{ t('feature.color') }}</div>
           <input
             type="color"
-            :value="typeof layer.style['color'] === 'string' ? layer.style['color'] : '#c0392b'"
+            :value="layerColor(layer)"
             :aria-label="t('feature.color')"
             data-test="layer-color"
             @change="commitLayerValue(layer, 'color', ($event.target as HTMLInputElement).value)"
+          />
+        </div>
+        <div class="q-mt-sm">
+          <div class="text-caption">{{ t('feature.fillColor') }}</div>
+          <input
+            type="color"
+            :value="
+              typeof layer.style['fillColor'] === 'string'
+                ? layer.style['fillColor']
+                : layerColor(layer)
+            "
+            :aria-label="t('feature.fillColor')"
+            data-test="layer-fill-color"
+            @change="
+              commitLayerValue(layer, 'fillColor', ($event.target as HTMLInputElement).value)
+            "
+          />
+          <q-btn
+            v-if="typeof layer.style['fillColor'] === 'string'"
+            flat
+            dense
+            no-caps
+            size="sm"
+            :label="t('feature.fillFromColor')"
+            data-test="layer-fill-color-reset"
+            @click="commitLayerValue(layer, 'fillColor', null)"
           />
         </div>
       </div>

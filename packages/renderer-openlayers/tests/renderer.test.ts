@@ -417,6 +417,7 @@ describe('line and area styles', () => {
   ) => {
     getStroke(): { getLineDash(): number[] | null; getWidth(): number; getColor(): string };
     getImage(): { getOpacity(): number };
+    getFill(): { getColor(): string };
   };
   function styleOf(style: StyleMap, layerStyle: StyleMap = {}, geometry = 'LineString') {
     const data = makeData();
@@ -464,6 +465,30 @@ describe('line and area styles', () => {
     ]);
     const plain = styleOf({ dash: 'wavy', weight: 500 }).style.getStroke();
     expect([plain.getLineDash(), plain.getWidth()]).toEqual([null, 20]);
+  });
+
+  it('fills areas with the fill colour of the most specific level, else with its outline colour', () => {
+    const fill = (style: StyleMap, layer: StyleMap = {}) => {
+      const s = styleOf(style, layer).style;
+      return [s.getStroke().getColor(), s.getFill().getColor()];
+    };
+    expect(fill({ color: '#ff0000', fillColor: '#00ff00' })).toEqual([
+      '#ff0000',
+      'rgba(0, 255, 0, 0.25)',
+    ]);
+    expect(fill({ color: '#ff0000' })).toEqual(['#ff0000', 'rgba(255, 0, 0, 0.25)']);
+    expect(fill({ color: '#ff0000' }, { fillColor: '#0000ff' })).toEqual([
+      '#ff0000',
+      'rgba(255, 0, 0, 0.25)',
+    ]);
+    expect(fill({}, { color: '#ff0000', fillColor: '#0000ff' })).toEqual([
+      '#ff0000',
+      'rgba(0, 0, 255, 0.25)',
+    ]);
+    expect(fill({ fillColor: 'red' }, { color: '#ff0000' })).toEqual([
+      '#ff0000',
+      'rgba(255, 0, 0, 0.25)',
+    ]);
   });
 
   it('applies every attribute of a matching layer rule, below the feature own style', () => {

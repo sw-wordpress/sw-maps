@@ -183,6 +183,29 @@ describe('LayerPanel', () => {
     expect(w.find('[data-test=layer-form]').exists()).toBe(false);
   });
 
+  it('sets a layer fill colour that follows the layer colour until chosen', async () => {
+    const w = mount(LayerPanel, {
+      props: { ...props, layers: [makeLayer({ style: { color: '#112233' } })] },
+    });
+    await w.find('[data-test=layer-settings]').trigger('click');
+    const fill = w.find<HTMLInputElement>('input[data-test=layer-fill-color]');
+    expect(fill.element.value).toBe('#112233');
+    expect(w.find('[data-test=layer-fill-color-reset]').exists()).toBe(false);
+    fill.element.value = '#00ff00';
+    await fill.trigger('change');
+    await w.setProps({
+      layers: [makeLayer({ style: { color: '#112233', fillColor: '#00ff00' } })],
+    });
+    expect(w.find<HTMLInputElement>('input[data-test=layer-fill-color]').element.value).toBe(
+      '#00ff00',
+    );
+    await w.find('[data-test=layer-fill-color-reset]').trigger('click');
+    expect(w.emitted('style-layer')).toEqual([
+      [10, { color: '#112233', fillColor: '#00ff00' }],
+      [10, { color: '#112233' }],
+    ]);
+  });
+
   it('sets and clears the default marker icon without changing the other layer styles', async () => {
     const layer = makeLayer({ style: { color: '#112233', opacity: 0.75 } });
     const w = mount(LayerPanel, { props: { ...props, layers: [layer] } });
@@ -404,10 +427,26 @@ describe('FeatureForm', () => {
     expect(area.find<HTMLInputElement>('input[data-test=fill-opacity]').element.value).toBe('0.25');
     await blur(area, 'input[data-test=fill-opacity]', '0.6');
     expect(area.emitted('patch')).toEqual([[{ style: { fillOpacity: 0.6 } }]]);
+    expect(area.text()).toContain('Outline color');
+    const fill = area.find<HTMLInputElement>('input[data-test=fill-color]');
+    expect(fill.element.value).toBe('#c0392b');
+    expect(area.find('[data-test=fill-color-reset]').exists()).toBe(false);
+    fill.element.value = '#00ff00';
+    await fill.trigger('change');
+    expect(area.emitted('patch')![1]).toEqual([{ style: { fillColor: '#00ff00' } }]);
+    await area.setProps({
+      feature: { ...area.props('feature'), style: { color: '#ff0000', fillColor: '#00ff00' } },
+    });
+    expect(area.find<HTMLInputElement>('input[data-test=fill-color]').element.value).toBe(
+      '#00ff00',
+    );
+    await area.find('[data-test=fill-color-reset]').trigger('click');
+    expect(area.emitted('patch')![2]).toEqual([{ style: { color: '#ff0000' } }]);
     const points = mount(FeatureForm, {
       props: { feature: makeFeature({ geometry: { type: 'MultiPoint', coordinates: [[8, 49]] } }) },
     });
     expect(points.find('input[data-test=weight]').exists()).toBe(false);
+    expect(points.find('input[data-test=fill-color]').exists()).toBe(false);
   });
 
   it('shows the current values and the coordinates of a point', () => {
