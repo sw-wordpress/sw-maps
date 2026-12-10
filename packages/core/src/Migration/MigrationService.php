@@ -10,6 +10,7 @@ use SWMaps\Core\Exception\ValidationException;
 use SWMaps\Core\Export\MapExporter;
 use SWMaps\Core\Export\PackageImporter;
 use SWMaps\Core\Import\ImportException;
+use SWMaps\Core\Import\ImportKind;
 
 /**
  * Migrates maps of other map plugins into new SW Maps draft maps. The source data is converted into the SW Maps
@@ -95,7 +96,8 @@ final class MigrationService
             'categories' => [],
             'maps' => array_map(static fn (ConvertedMap $map): array => $map->package, $converted),
         ];
-        $report = $this->importer->import(json_encode($package, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), $userId);
+        $skipped = array_sum(array_map(static fn (ConvertedMap $map): int => $map->skipped(), $converted));
+        $report = $this->importer->import(json_encode($package, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION), $userId, ImportKind::Migration, $skipped);
         $out = [];
         foreach ($converted as $i => $map) {
             $created = $report['maps'][$i];

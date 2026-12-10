@@ -51,6 +51,7 @@
 
 ### Other topics
 
+- Hook-API in Version 1 festgeschrieben: `swmap_import_completed` meldet Datei-, Paket- und Migrationsimporte mit versionierten Daten; Contract-Tests prüfen Doku und Code. Registrierbare Datenquellen sind auf nach 1.0 verschoben.
 - SonarQube wertet die Übersetzungskataloge der Admin-Oberfläche nicht mehr als Code-Duplikation.
 - Sicherheitsupdates der Entwicklungsabhängigkeiten in Admin-App, Renderer, Kartenverträgen und E2E-Tests: cross-spawn und minimatch aktualisiert, ESLint/TypeScript-ESLint der E2E-Tests angeglichen; js-beautify nutzt gezielt gepatchte glob- und editorconfig-Versionen.
 - Sicherheits-Fixtures (übergroße/ungültige Geometrien, feindliche Importdateien, Pfadschutz) und Lebenszyklus-Tests (BackupIt-Kompatibilität); `docs/lifecycle.md`.

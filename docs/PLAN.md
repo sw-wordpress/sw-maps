@@ -280,10 +280,9 @@ Vorgeschlagene PHP-API (Verträge vor Implementierung finalisieren):
 
 ```php
 swmap_render_map( int $map_id, array $options = array() ): string;
-swmap_register_source( string $id, MapSourceInterface $source ): void;
 ```
 
-WordPress-Hooks mit stabilen Datenverträgen, z. B. `swmap_register_sources`, `swmap_map_published`, `swmap_layer_updated`, `swmap_import_completed`. Events erst nach konsistentem Commit auslösen; Fehler in Drittanbieter-Hooks protokollieren und dürfen abgeschlossene Importe nicht rückwirkend beschädigen. Keine öffentlichen APIs ohne dokumentierte Versionierung.
+WordPress-Hooks mit stabilen Datenverträgen, z. B. `swmap_map_published`, `swmap_layer_updated`, `swmap_import_completed`. Registrierbare Datenquellen (`swmap_register_source`, `swmap_register_sources`) sind nach 1.0 verschoben (BACKLOG §6). Events erst nach konsistentem Commit auslösen; Fehler in Drittanbieter-Hooks protokollieren und dürfen abgeschlossene Importe nicht rückwirkend beschädigen. Keine öffentlichen APIs ohne dokumentierte Versionierung.
 
 ## 10. Integration anderer SW-Plugins
 

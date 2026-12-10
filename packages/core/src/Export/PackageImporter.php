@@ -24,7 +24,9 @@ use SWMaps\Core\Domain\MapSettings;
 use SWMaps\Core\Domain\MapStatus;
 use SWMaps\Core\Domain\Viewport;
 use SWMaps\Core\Exception\ValidationException;
+use SWMaps\Core\Import\ImportCompleted;
 use SWMaps\Core\Import\ImportException;
+use SWMaps\Core\Import\ImportKind;
 use SWMaps\Core\Import\ImportLimits;
 
 /**
@@ -46,16 +48,26 @@ final class PackageImporter
     }
 
     /**
+     * @param ImportKind $kind reported with the import event (migrations use this importer, too)
+     * @param int $skipped objects the caller left out before building the package, reported with the import event
      * @return array{maps: list<array{id: int, title: string, layers: int, features: int}>, categories_created: int, categories_matched: int, media_relink_hint: bool}
      * @throws ImportException when the file as a whole is rejected
      */
-    public function import(string $content, int $userId): array
+    public function import(string $content, int $userId, ImportKind $kind = ImportKind::Package, int $skipped = 0): array
     {
         [$plan, $categories] = $this->plan($content);
         $report = $this->tx->run(fn (): array => $this->write($plan, $categories, $userId));
         foreach ($report['layer_ids'] as [$layerId, $mapId]) {
             $this->events->layerUpdated($layerId, $mapId);
         }
+        $this->events->importCompleted(new ImportCompleted(
+            $kind,
+            array_column($report['maps'], 'id'),
+            array_column($report['layer_ids'], 0),
+            array_sum(array_column($report['maps'], 'features')),
+            0,
+            $skipped
+        ));
         unset($report['layer_ids']);
 
         return $report;

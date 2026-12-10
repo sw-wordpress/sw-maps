@@ -121,6 +121,7 @@ final class ExportImportTest extends TestCase
         self::assertSame(['h1', 'builtin:pin', null], [$features[0]->externalId, $features[0]->properties->icon, $features[0]->properties->imageId]);
         self::assertSame([['label' => 'Öffnung', 'value' => '9-17']], $features[0]->properties->fields);
         self::assertContains('layer:' . $layer->id . ':' . $map->id, $other->events->log);
+        self::assertSame('import:package:' . $map->id . ':' . $layer->id . ':2:0:0', end($other->events->log));
         // A second import reuses the category and gets a distinct slug.
         $again = $this->importer(null, $other)->import($package, 42);
         self::assertSame([0, 1], [$again['categories_created'], $again['categories_matched']]);
