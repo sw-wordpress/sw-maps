@@ -138,13 +138,89 @@ final class MapDraft
         }
         $dLat = $radius / self::METERS_PER_DEGREE;
         $dLon = $radius / (self::METERS_PER_DEGREE * cos(deg2rad($lat)));
+        if ($dLon >= 180) {
+            $this->notice(MigrationNotice::InvalidGeometry);
+
+            return;
+        }
+        $limit = Coordinate::MAX_LATITUDE;
         $ring = [];
         for ($i = 0; $i < self::CIRCLE_SEGMENTS; ++$i) {
             $angle = 2 * M_PI * $i / self::CIRCLE_SEGMENTS;
-            $ring[] = [round($lon + $dLon * cos($angle), 7), round($lat + $dLat * sin($angle), 7)];
+            $y = max(-$limit, min($limit, $lat + $dLat * sin($angle)));
+            $ring[] = [$lon + $dLon * cos($angle), $y];
         }
         $this->notice(MigrationNotice::ShapeApproximated);
-        $this->polygon($externalId, [$ring], $text, $style);
+        $parts = self::splitAtAntimeridian($ring);
+        if (count($parts) === 1) {
+            $this->polygon($externalId, [$parts[0]], $text, $style);
+
+            return;
+        }
+        $this->add($externalId, ['type' => 'MultiPolygon', 'coordinates' => [[$parts[0]], [$parts[1]]]], $text, $style);
+    }
+
+    /**
+     * Splits a ring whose longitudes leave [-180, 180] into the parts on either side of the antimeridian
+     * (shifted back into range); rings within range are returned unchanged. Rings come back closed and rounded.
+     *
+     * @param non-empty-list<array{0: float, 1: float}> $ring open ring, width below 360 degrees
+     * @return list<list<array{0: float, 1: float}>>
+     */
+    private static function splitAtAntimeridian(array $ring): array
+    {
+        $lons = array_column($ring, 0);
+        if (min($lons) < -180) {
+            $ring = array_map(static fn (array $p): array => [$p[0] + 360, $p[1]], $ring);
+        } elseif (max($lons) <= 180) {
+            return [self::closeRound($ring)];
+        }
+        $west = self::clip($ring, static fn (float $x): bool => $x <= 180);
+        $east = array_map(
+            static fn (array $p): array => [$p[0] - 360, $p[1]],
+            self::clip($ring, static fn (float $x): bool => $x >= 180)
+        );
+
+        return [self::closeRound($west), self::closeRound($east)];
+    }
+
+    /**
+     * Sutherland-Hodgman clipping of a ring against the half-plane given by $inside, with the edge at longitude 180.
+     *
+     * @param list<array{0: float, 1: float}> $ring
+     * @param callable(float): bool $inside
+     * @return list<array{0: float, 1: float}>
+     */
+    private static function clip(array $ring, callable $inside): array
+    {
+        $out = [];
+        $count = count($ring);
+        for ($i = 0; $i < $count; ++$i) {
+            $current = $ring[$i];
+            $previous = $ring[($i + $count - 1) % $count];
+            $currentIn = $inside($current[0]);
+            if ($currentIn !== $inside($previous[0])) {
+                $t = (180 - $previous[0]) / ($current[0] - $previous[0]);
+                $out[] = [180.0, $previous[1] + $t * ($current[1] - $previous[1])];
+            }
+            if ($currentIn) {
+                $out[] = $current;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param list<array{0: float, 1: float}> $ring
+     * @return list<array{0: float, 1: float}>
+     */
+    private static function closeRound(array $ring): array
+    {
+        $ring = array_map(static fn (array $p): array => [round($p[0], 7), round($p[1], 7)], $ring);
+        $ring[] = $ring[0];
+
+        return $ring;
     }
 
     /**
