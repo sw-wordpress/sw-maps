@@ -49,7 +49,7 @@ test.describe('admin routes', () => {
   test.use({ storageState: authFile('administrator') });
 
   for (const scheme of SCHEMES) {
-    for (const route of ['#/', '#/maps', '#/providers', '#/settings', '#/status']) {
+    for (const route of ['#/', '#/maps', '#/migration', '#/providers', '#/settings', '#/status']) {
       test(`${route} has no axe violations (${scheme})`, async ({ page, baseURL }) => {
         await page.emulateMedia({ colorScheme: scheme });
         await mockTiles(page, baseURL!);

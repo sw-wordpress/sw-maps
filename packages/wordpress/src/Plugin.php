@@ -65,6 +65,7 @@ final class Plugin {
 			new Api\ImportsController(),
 			new Api\CategoriesController(),
 			new Api\ExportController(),
+			new Api\MigrationsController(),
 			new Api\GeocodingController(),
 			new Api\PublicController(),
 			new Api\FeaturesController(),

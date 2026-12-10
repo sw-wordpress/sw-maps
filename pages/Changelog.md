@@ -4,6 +4,7 @@
 
 ### Feature
 
+- Migration aus WP Go Maps und MapPress als eigener Menüpunkt: Vorschau mit Hinweisen je Karte, Übernahme als Entwurfskarten, Kennzeichnung bereits übernommener Karten.
 - Verifizierte GitHub-Updates für SW Maps mit Prüfschaltfläche, Status und manueller Installation in der WordPress-Pluginverwaltung.
 
 - Karten, Layer und Standorte (Marker, Linien, Flächen) mit eigenen Tabellen, versionierten und multisitefähigen Schema-Migrationen, Löschregeln und Capabilities je Aufgabe.

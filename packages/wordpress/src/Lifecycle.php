@@ -78,6 +78,7 @@ final class Lifecycle {
 		}
 		Schema::drop();
 		delete_option( Settings::OPTION );
+		delete_option( Migration\OptionMigrationLog::OPTION );
 		OptionRateLimiter::clear( NominatimGeocoder::RATE_LIMIT_KEY );
 		Capabilities::revoke();
 	}

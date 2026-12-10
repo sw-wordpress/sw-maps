@@ -27,7 +27,13 @@ export interface NavItem {
   name: string;
   to: string;
   icon: string;
-  labelKey: 'nav.dashboard' | 'nav.maps' | 'nav.providers' | 'nav.settings' | 'nav.status';
+  labelKey:
+    | 'nav.dashboard'
+    | 'nav.maps'
+    | 'nav.migration'
+    | 'nav.providers'
+    | 'nav.settings'
+    | 'nav.status';
   /** UX only: hide the entry without this capability (the REST API enforces it). */
   cap?: string;
 }
@@ -35,6 +41,13 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { name: 'dashboard', to: '/', icon: 'r_space_dashboard', labelKey: 'nav.dashboard' },
   { name: 'maps', to: '/maps', icon: 'r_map', labelKey: 'nav.maps' },
+  {
+    name: 'migration',
+    to: '/migration',
+    icon: 'r_drive_file_move',
+    labelKey: 'nav.migration',
+    cap: 'swmap_manage_imports',
+  },
   {
     name: 'providers',
     to: '/providers',
@@ -74,6 +87,11 @@ export const routes = [
     name: 'editor',
     component: retryImport(() => import('@/features/editor/EditorView.vue')),
     props: true,
+  },
+  {
+    path: '/migration',
+    name: 'migration',
+    component: retryImport(() => import('@/features/migration/MigrationView.vue')),
   },
   {
     path: '/providers',

@@ -211,6 +211,46 @@ export function fakeApi(): FakeApi {
         ...b,
       })),
     },
+    migrations: {
+      list: vi.fn(async () => ({
+        sources: [
+          {
+            source: 'wp-go-maps' as const,
+            label: 'WP Go Maps',
+            available: true,
+            maps: [
+              {
+                id: 1,
+                title: 'Sachsen',
+                features: 6,
+                skipped: 0,
+                notices: { colors_merged: 1 },
+                migrated_map_id: null,
+              },
+              {
+                id: 2,
+                title: 'Thüringen',
+                features: 2,
+                skipped: 0,
+                notices: {},
+                migrated_map_id: 40,
+              },
+            ],
+          },
+          { source: 'mappress' as const, label: 'MapPress', available: false, maps: [] },
+        ],
+      })),
+      run: vi.fn(async (_source: string, ids: number[]) => ({
+        maps: ids.map((id) => ({
+          source_id: id,
+          id: 50 + id,
+          title: `Map ${id}`,
+          features: 1,
+          skipped: 0,
+          notices: {},
+        })),
+      })),
+    },
     geocoding: {
       search: vi.fn(async () => ({
         results: [

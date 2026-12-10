@@ -22,6 +22,7 @@ async function mountApp(capabilities?: string[]) {
     routes: [
       { path: '/', component: { template: '<div data-test="home" />' } },
       { path: '/maps', component: { template: '<div />' } },
+      { path: '/migration', component: { template: '<div />' } },
       { path: '/providers', component: { template: '<div />' } },
       { path: '/settings', component: { template: '<div />' } },
       { path: '/status', component: { template: '<div />' } },
@@ -37,10 +38,11 @@ describe('App shell', () => {
   it('shows all sections to system managers', async () => {
     const w = await mountApp();
     const labels = w.findAll('a.swmap-nav-link').map((t) => t.text());
-    expect(labels).toHaveLength(5);
+    expect(labels).toHaveLength(6);
     for (const [i, label] of [
       'Dashboard',
       'Maps',
+      'Migration',
       'Providers',
       'Settings',
       'System status',
@@ -48,9 +50,16 @@ describe('App shell', () => {
       expect(labels[i]).toContain(label);
   });
 
-  it('hides provider, settings and status for editors', async () => {
+  it('hides migration, provider, settings and status for editors', async () => {
     const w = await mountApp(['swmap_edit_maps']);
     expect(w.findAll('a.swmap-nav-link')).toHaveLength(2);
+  });
+
+  it('shows the migration to import managers without system rights', async () => {
+    const w = await mountApp(['swmap_edit_maps', 'swmap_manage_imports']);
+    const labels = w.findAll('a.swmap-nav-link').map((t) => t.text());
+    expect(labels).toHaveLength(3);
+    expect(labels[2]).toContain('Migration');
   });
 });
 
@@ -60,6 +69,7 @@ describe('router', () => {
       'dashboard',
       'maps',
       'editor',
+      'migration',
       'providers',
       'settings',
       'status',

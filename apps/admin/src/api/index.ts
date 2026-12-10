@@ -97,6 +97,30 @@ export interface PackageReport {
   media_relink_hint: boolean;
 }
 
+export type MigrationSourceKey = 'wp-go-maps' | 'mappress';
+
+/** One map of another plugin and what migrating it would create, change or leave out. */
+export interface MigrationMap {
+  id: number;
+  title: string;
+  features: number;
+  skipped: number;
+  /** Count per notice code (see MigrationNotice in the core). */
+  notices: Record<string, number>;
+  migrated_map_id: number | null;
+}
+
+export interface MigrationSourceData {
+  source: MigrationSourceKey;
+  label: string;
+  available: boolean;
+  maps: MigrationMap[];
+}
+
+export interface MigrationReport {
+  maps: (Omit<MigrationMap, 'migrated_map_id'> & { source_id: number })[];
+}
+
 export interface GeocodeHit {
   label: string;
   lon: number;
@@ -165,6 +189,11 @@ export function createApi(client: ApiClient) {
       run: (body: Body) => client.request<ImportReport>('POST', 'imports', { body }),
       package: (content: string) =>
         client.request<PackageReport>('POST', 'imports/package', { body: { content } }),
+    },
+    migrations: {
+      list: () => client.request<{ sources: MigrationSourceData[] }>('GET', 'migrations'),
+      run: (source: MigrationSourceKey, ids: number[]) =>
+        client.request<MigrationReport>('POST', 'migrations', { body: { source, ids } }),
     },
     geocoding: {
       search: (query: string) =>

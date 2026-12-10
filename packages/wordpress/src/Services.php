@@ -25,6 +25,9 @@ use SWMaps\WordPress\Network\PhpHostResolver;
 use SWMaps\WordPress\Persistence\OptionRateLimiter;
 use SWMaps\WordPress\Network\WpHttpTransport;
 use SWMaps\Core\Export\PackageImporter;
+use SWMaps\Core\Migration\MapPressConverter;
+use SWMaps\Core\Migration\MigrationService;
+use SWMaps\Core\Migration\WpGoMapsConverter;
 use SWMaps\Core\Contracts\FeatureRepositoryInterface;
 use SWMaps\Core\Contracts\LayerRepositoryInterface;
 use SWMaps\Core\Contracts\MapRepositoryInterface;
@@ -117,6 +120,18 @@ final class Services {
 
 	public function package_importer(): PackageImporter {
 		return new PackageImporter( $this->map_repo, $this->layer_repo, $this->feature_repo, $this->category_repo, $this->tx, $this->clock, $this->events, $this->package_limits() );
+	}
+
+	/** Migration from other map plugins; their tables are only read. */
+	public function migrations(): MigrationService {
+		$tables = new Migration\SourceTables();
+		return new MigrationService(
+			array( new Migration\WpGoMapsReader( $tables ), new Migration\MapPressReader( $tables ) ),
+			array( new WpGoMapsConverter(), new MapPressConverter() ),
+			$this->package_importer(),
+			new Migration\OptionMigrationLog(),
+			$this->map_repo
+		);
 	}
 
 	private function package_limits(): ImportLimits {
