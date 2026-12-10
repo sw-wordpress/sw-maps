@@ -51,6 +51,7 @@
 
 ### Other topics
 
+- Benutzerhandbuch ergänzt: Importformate, Fehlerbehebung, Seite für Entwickler; Installation mit Update- und Migrationshinweis.
 - `THIRD-PARTY-NOTICES.txt` mit den Lizenzen aller ausgelieferten Bibliotheken und Schriften, aus dem Build erzeugt und in CI und Release-Build geprüft; SonarQube analysiert zusätzlich jeden Stand von `main`.
 - Hook-API in Version 1 festgeschrieben: `swmap_import_completed` meldet Datei-, Paket- und Migrationsimporte mit versionierten Daten; Contract-Tests prüfen Doku und Code. Registrierbare Datenquellen sind auf nach 1.0 verschoben.
 - SonarQube wertet die Übersetzungskataloge der Admin-Oberfläche nicht mehr als Code-Duplikation.

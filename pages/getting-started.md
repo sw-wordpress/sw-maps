@@ -1,7 +1,9 @@
 # Erste Schritte
 
 ## Installation
-Voraussetzungen: WordPress 6.4+, PHP 8.2+. ZIP unter *Plugins → Installieren → Plugin hochladen* installieren und aktivieren. Es werden keine Schlüssel und keine Cloud-Dienste benötigt; OpenStreetMap ist vorkonfiguriert.
+Voraussetzungen: WordPress 6.4+, PHP 8.2+, MySQL oder MariaDB wie von WordPress 6.4 verlangt, Einzelsite oder Multisite. ZIP unter *Plugins → Installieren → Plugin hochladen* installieren und aktivieren. Es werden keine Schlüssel und keine Cloud-Dienste benötigt; OpenStreetMap ist vorkonfiguriert.
+
+Updates bietet die Pluginverwaltung an, nachdem ihre Signatur geprüft wurde; installiert werden sie nur manuell ([Betrieb](../docs/GITHUB-UPDATES-BETRIEB.md)). Karten aus WP Go Maps oder MapPress übernimmt die [Migration](migration.md).
 
 ## Erste Karte
 1. *Karten → Neue Karte*, Titel eingeben, *Neue Karte*.

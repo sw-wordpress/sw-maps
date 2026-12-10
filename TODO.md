@@ -12,7 +12,6 @@ Task-IDs sind stabil. Jede Aufgabe liefert Tests, i18n (de/en), Dokumentation un
 
 ## M4 – Vorbereitung 1.0 (P§16 Phase 4)
 
-- [ ] M4-03: Dokumentation in `docs/` und `pages/`: Installation, Karteneditor, Provider, Datenschutz, Importformate, API, Entwicklung, Fehlerbehebung
 - [ ] M4-04: Übersetzungen de/en vollständig und geprüft; Paritätstests grün
 - [ ] M4-06: Vollständige E2E-Läufe auf dem Release-Kandidaten ohne Retries
 - [ ] M4-07: Coverage-Nachweis >80 % (PHP und JS/TS getrennt), PHPStan Level 8 ohne Baseline

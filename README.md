@@ -2,10 +2,10 @@
 
 Interaktive Karten für WordPress: Marker, Linien, Flächen, GPX/GeoJSON/CSV. OpenStreetMap ohne API-Schlüssel, frei wählbare Kartenanbieter, selbst gehostet möglich, keine Telemetrie.
 
-Status: in Entwicklung (Foundation und MVP). Plan: [docs/PLAN.md](docs/PLAN.md), offene Arbeit: [TODO.md](TODO.md), erledigt: [DONE.md](DONE.md).
+Benutzerhandbuch: [pages/](pages/README.md). Plan: [docs/PLAN.md](docs/PLAN.md), offene Arbeit: [TODO.md](TODO.md), erledigt: [DONE.md](DONE.md).
 
 ## Voraussetzungen
-PHP 8.2+, WordPress 6.4+, MySQL 5.7+ / MariaDB 10.4+ (utf8mb4, InnoDB), Einzelsite oder Multisite.
+PHP 8.2+, WordPress 6.4+, MySQL/MariaDB wie von WordPress 6.4 verlangt (utf8mb4, InnoDB; Details in [docs/dependencies.md](docs/dependencies.md)), Einzelsite oder Multisite.
 
 ## Entwicklung
 ```bash
@@ -22,4 +22,4 @@ Details: [docs/development.md](docs/development.md).
 `make dist` baut und prüft das installierbare ZIP. `make release VERSION=1.2.3` bereitet einen lokalen Release-Tag vor. Einrichtung der Signierung, Veröffentlichung und Schlüsselrotation stehen in der [Betriebsanleitung](docs/GITHUB-UPDATES-BETRIEB.md).
 
 ## Lizenz
-GPL-2.0-or-later
+GPL-2.0-or-later. Mitgelieferte Fremdbibliotheken: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
