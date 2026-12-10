@@ -6,7 +6,9 @@ namespace SWMaps\Tests\Unit\Migration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use SWMaps\Core\Domain\Geometry;
 use SWMaps\Core\Migration\MapDraft;
+use SWMaps\Core\Migration\MigrationSource;
 
 final class MapDraftTest extends TestCase
 {
@@ -42,5 +44,56 @@ final class MapDraftTest extends TestCase
         self::assertSame([], MapDraft::path([['lat' => 51]]));
         self::assertSame([], MapDraft::path(''));
         self::assertSame([], MapDraft::path(42));
+    }
+
+    /** @return array<string, mixed> geometry of the only feature */
+    private static function circleGeometry(float $lat, float $lon, float $radius): array
+    {
+        $draft = new MapDraft(MigrationSource::MapPress);
+        $draft->circle('c', $lat, $lon, $radius, ['title' => 'Kreis']);
+        $features = $draft->finish(1, 'Karte')->package['layers'][0]['features'];
+        self::assertCount(1, $features);
+        Geometry::fromArray($features[0]['geometry']);
+
+        return $features[0]['geometry'];
+    }
+
+    public function testCircleWithinRangeStaysAPolygon(): void
+    {
+        $geometry = self::circleGeometry(51.0, 13.0, 1000);
+        self::assertSame('Polygon', $geometry['type']);
+        self::assertCount(65, $geometry['coordinates'][0]);
+    }
+
+    /** @return iterable<string, array{float}> */
+    public static function antimeridian(): iterable
+    {
+        yield 'east of 180' => [179.999];
+        yield 'west of -180' => [-179.999];
+    }
+
+    #[DataProvider('antimeridian')]
+    public function testCircleAcrossTheAntimeridianIsSplit(float $lon): void
+    {
+        $geometry = self::circleGeometry(0.0, $lon, 1000);
+        self::assertSame('MultiPolygon', $geometry['type']);
+        self::assertCount(2, $geometry['coordinates']);
+        foreach ($geometry['coordinates'] as [$ring]) {
+            self::assertSame($ring[0], $ring[count($ring) - 1]);
+            $lons = array_column($ring, 0);
+            self::assertLessThanOrEqual(180, max(array_map('abs', $lons)));
+            self::assertSame(180.0, max(array_map('abs', $lons)));
+        }
+    }
+
+    public function testCircleNearThePoleIsClampedAndHugeCirclesAreRejected(): void
+    {
+        $geometry = self::circleGeometry(85.0, 10.0, 5000);
+        self::assertLessThanOrEqual(85.0511287798066, max(array_column($geometry['coordinates'][0], 1)));
+
+        $draft = new MapDraft(MigrationSource::MapPress);
+        $draft->circle('c', 80, 0, 5_000_000, []);
+        $map = $draft->finish(1, 'Karte');
+        self::assertSame([], $map->package['layers'][0]['features']);
     }
 }
