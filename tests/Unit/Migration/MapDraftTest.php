@@ -99,4 +99,18 @@ final class MapDraftTest extends TestCase
         $map = $draft->finish(1, 'Karte');
         self::assertSame([], $map->package['layers'][0]['features']);
     }
+
+    public function testRectangleKeepsItsEdgesAndSplitsAtTheAntimeridian(): void
+    {
+        $draft = new MapDraft(MigrationSource::MapPress);
+        $draft->rectangle('a', 51.2, 13.0, 51.0, 13.4, []);
+        $draft->rectangle('b', 0, 179, 1, -179, []);
+        $features = $draft->finish(1, 'Karte')->package['layers'][0]['features'];
+        self::assertSame([[13.0, 51.0], [13.4, 51.0], [13.4, 51.2], [13.0, 51.2], [13.0, 51.0]], $features[0]['geometry']['coordinates'][0]);
+        self::assertSame('MultiPolygon', $features[1]['geometry']['type']);
+        Geometry::fromArray($features[1]['geometry']);
+        [[$west], [$east]] = $features[1]['geometry']['coordinates'];
+        self::assertSame([179.0, 180.0], [min(array_column($west, 0)), max(array_column($west, 0))]);
+        self::assertSame([-180.0, -179.0], [min(array_column($east, 0)), max(array_column($east, 0))]);
+    }
 }

@@ -152,13 +152,7 @@ final class MapDraft
             $ring[] = [$lon + $dLon * cos($angle), $y];
         }
         $this->notice(MigrationNotice::ShapeApproximated);
-        $parts = self::splitAtAntimeridian($ring);
-        if (count($parts) === 1) {
-            $this->polygon($externalId, [$parts[0]], $text, $style);
-
-            return;
-        }
-        $this->add($externalId, ['type' => 'MultiPolygon', 'coordinates' => [[$parts[0]], [$parts[1]]]], $text, $style);
+        $this->ring($externalId, $ring, $text, $style);
     }
 
     /**
@@ -225,20 +219,43 @@ final class MapDraft
     }
 
     /**
+     * A west longitude greater than the east one means the rectangle crosses the antimeridian; it is then split.
+     *
      * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
      * @param array<string, mixed> $style
      */
-    public function rectangle(string $externalId, mixed $lat1, mixed $lon1, mixed $lat2, mixed $lon2, array $text, array $style = []): void
+    public function rectangle(string $externalId, mixed $south, mixed $west, mixed $north, mixed $east, array $text, array $style = []): void
     {
-        $values = [self::number($lat1), self::number($lon1), self::number($lat2), self::number($lon2)];
+        $values = [self::number($south), self::number($west), self::number($north), self::number($east)];
         if (in_array(null, $values, true)) {
             $this->notice(MigrationNotice::InvalidGeometry);
 
             return;
         }
-        [$south, $west, $north, $east] = [min($values[0], $values[2]), min($values[1], $values[3]), max($values[0], $values[2]), max($values[1], $values[3])];
+        [$s, $w, $n, $e] = [min($values[0], $values[2]), $values[1], max($values[0], $values[2]), $values[3]];
+        if ($w > $e) {
+            $e += 360;
+        }
         $this->notice(MigrationNotice::ShapeApproximated);
-        $this->polygon($externalId, [[[$west, $south], [$east, $south], [$east, $north], [$west, $north]]], $text, $style);
+        $this->ring($externalId, [[$w, $s], [$e, $s], [$e, $n], [$w, $n]], $text, $style);
+    }
+
+    /**
+     * Adds an open ring as polygon, split into a two-part multipolygon when it crosses the antimeridian.
+     *
+     * @param non-empty-list<array{0: float, 1: float}> $ring
+     * @param array{title?: mixed, description?: mixed, address?: mixed, link?: mixed} $text
+     * @param array<string, mixed> $style
+     */
+    private function ring(string $externalId, array $ring, array $text, array $style): void
+    {
+        $parts = self::splitAtAntimeridian($ring);
+        if (count($parts) === 1) {
+            $this->polygon($externalId, [$parts[0]], $text, $style);
+
+            return;
+        }
+        $this->add($externalId, ['type' => 'MultiPolygon', 'coordinates' => [[$parts[0]], [$parts[1]]]], $text, $style);
     }
 
     public function finish(int $sourceId, mixed $title): ConvertedMap
