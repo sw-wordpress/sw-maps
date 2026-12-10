@@ -157,7 +157,7 @@ onMounted(load);
         <q-markup-table flat dense>
           <thead>
             <tr>
-              <th class="text-left" style="width: 40px">
+              <th scope="col" class="text-left" style="width: 40px">
                 <q-checkbox
                   :model-value="allSelected(source)"
                   :aria-label="t('migration.selectAll')"
@@ -166,10 +166,10 @@ onMounted(load);
                   @update:model-value="toggleAll(source, $event)"
                 />
               </th>
-              <th class="text-left">{{ t('migration.map') }}</th>
-              <th class="text-right">{{ t('migration.objects') }}</th>
-              <th class="text-left">{{ t('migration.notes') }}</th>
-              <th class="text-left">{{ t('migration.state') }}</th>
+              <th scope="col" class="text-left">{{ t('migration.map') }}</th>
+              <th scope="col" class="text-right">{{ t('migration.objects') }}</th>
+              <th scope="col" class="text-left">{{ t('migration.notes') }}</th>
+              <th scope="col" class="text-left">{{ t('migration.state') }}</th>
             </tr>
           </thead>
           <tbody>

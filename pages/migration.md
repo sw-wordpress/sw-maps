@@ -28,7 +28,7 @@ Die Objekte behalten eine externe ID (`wpgmza-marker-12`, `mappress-poi-3`), üb
 - **Links**: Nur `http(s)`, `mailto` und `tel` werden übernommen.
 - **Symbole und Bilder**: Eigene Markersymbole werden durch den Standard-Pin ersetzt, Bilder nicht übernommen. Beides im Editor neu zuweisen.
 - **Kategorien** (WP Go Maps Pro) werden nicht übernommen.
-- **Kreise und Rechtecke** werden zu Flächen (Kreise mit 64 Ecken).
+- **Kreise und Rechtecke** werden zu Flächen (Kreise mit 64 Ecken). Ein Kreis über die Datumsgrenze wird in zwei Teilflächen geteilt; nahe den Polen endet er an der Kartengrenze (±85,05°).
 - **Farben**: SW Maps zeichnet Linie und Füllung in einer Farbe; bei Flächen gilt die Füllfarbe.
 - **Nicht übernommen** werden KML-Dateien, Beschriftungen und Bildüberlagerungen (WP Go Maps), nicht freigegebene Besuchereinträge (WP Go Maps) sowie Objekte ohne gültige Geometrie. Karten im Papierkorb der Quell-Plugins erscheinen nicht.
 - Gelesen werden die Tabellen `wpgmza*` (WP Go Maps) und `mapp_maps` (MapPress); geprüft mit WP Go Maps 10.2 und MapPress 2.98.
