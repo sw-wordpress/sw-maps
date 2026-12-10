@@ -1,10 +1,12 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { thirdParty } from '../../scripts/vite-third-party.mjs';
 
 const outDir = resolve(import.meta.dirname, '../../assets/frontend');
 
 // The frontend bundle: one IIFE (plus CSS) loaded only on pages that contain a map. No Vue/Quasar inside.
 export default defineConfig({
+  plugins: [thirdParty('frontend')],
   resolve: {
     alias: {
       '@sw-maps/map-contracts': resolve(import.meta.dirname, '../map-contracts/src/index.ts'),
