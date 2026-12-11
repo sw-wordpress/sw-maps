@@ -116,7 +116,7 @@ final class WpGoMapsConverterTest extends TestCase
         self::assertSame('Polygon', $features[0]['geometry']['type']);
         self::assertSame([12.69, 51.05], $features[0]['geometry']['coordinates'][0][0]);
         self::assertSame($features[0]['geometry']['coordinates'][0][0], $features[0]['geometry']['coordinates'][0][3], 'ring is closed');
-        self::assertSame(['color' => '#ff0800', 'opacity' => 0.75, 'fillOpacity' => 0.5, 'weight' => 6], $features[0]['style']);
+        self::assertSame(['color' => '#0007cc', 'fillColor' => '#ff0800', 'opacity' => 0.75, 'fillOpacity' => 0.5, 'weight' => 6], $features[0]['style']);
         self::assertSame(['title' => 'Dreieck', 'description' => 'Fläche', 'address' => ''], $features[0]['properties']);
         self::assertCount(2, $features[1]['geometry']['coordinates'], 'legacy text format with a hole');
         self::assertSame([12.0, 51.0], $features[1]['geometry']['coordinates'][0][0]);
@@ -124,7 +124,7 @@ final class WpGoMapsConverterTest extends TestCase
         self::assertSame(['color' => '#aabbcc', 'weight' => 20], $features[1]['style']);
         self::assertSame('LineString', $features[2]['geometry']['type']);
         self::assertSame(['opacity' => 0.5, 'weight' => 4], $features[2]['style']);
-        self::assertSame(['colors_merged' => 1, 'invalid_geometry' => 1], $map->notices);
+        self::assertSame(['invalid_geometry' => 1], $map->notices);
     }
 
     public function testCirclesAndRectanglesBecomePolygons(): void

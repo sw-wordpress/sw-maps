@@ -4,6 +4,7 @@
 
 ### Feature
 
+- Flächen mit eigener Rahmen- und Füllfarbe, pro Standort und als Layer-Standard; die Migration übernimmt beide Farben.
 - Migration aus WP Go Maps und MapPress als eigener Menüpunkt: Vorschau mit Hinweisen je Karte, Übernahme als Entwurfskarten, Kennzeichnung bereits übernommener Karten.
 - Verifizierte GitHub-Updates für SW Maps mit Prüfschaltfläche, Status und manueller Installation in der WordPress-Pluginverwaltung.
 

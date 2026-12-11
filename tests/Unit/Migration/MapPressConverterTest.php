@@ -62,11 +62,11 @@ final class MapPressConverterTest extends TestCase
         $features = $map->package['layers'][0]['features'];
         self::assertSame(['LineString', 'Polygon', 'Polygon', 'Polygon'], array_map(static fn (array $f): string => $f['geometry']['type'], $features));
         self::assertSame(['color' => '#ff0000', 'opacity' => 0.8, 'weight' => 3], $features[0]['style']);
-        self::assertSame(['color' => '#00ff00', 'opacity' => 0.8, 'fillOpacity' => 0.2, 'weight' => 3], $features[1]['style']);
+        self::assertSame(['color' => '#ff0000', 'fillColor' => '#00ff00', 'opacity' => 0.8, 'fillOpacity' => 0.2, 'weight' => 3], $features[1]['style']);
         self::assertCount(4, $features[1]['geometry']['coordinates'][0]);
         self::assertCount(65, $features[2]['geometry']['coordinates'][0]);
         self::assertSame([[13.0, 51.0], [13.1, 51.0], [13.1, 51.1], [13.0, 51.1], [13.0, 51.0]], $features[3]['geometry']['coordinates'][0]);
-        self::assertSame(['colors_merged' => 3, 'shape_approximated' => 2, 'invalid_geometry' => 2], $map->notices);
+        self::assertSame(['shape_approximated' => 2, 'invalid_geometry' => 2], $map->notices);
     }
 
     public function testBrokenDataGivesAnEmptyMapWithTheFallbackTitle(): void

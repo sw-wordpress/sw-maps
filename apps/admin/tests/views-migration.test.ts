@@ -31,7 +31,7 @@ describe('MigrationView', () => {
     expect(w.find('[data-test=source-mappress]').exists()).toBe(false);
     expect(w.find('[data-test=map-1] [data-test=features]').text()).toBe('6');
     expect(w.find('[data-test=map-1] [data-test=notices]').text()).toContain(
-      'Line and fill colour merged into one colour: 1',
+      'Circles and rectangles migrated as polygons: 1',
     );
     expect(w.find('[data-test=map-1] [data-test=migrated]').exists()).toBe(false);
     expect(w.find('[data-test=map-2] [data-test=migrated]').text()).toContain('Migrated');

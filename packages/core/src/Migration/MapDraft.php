@@ -334,21 +334,21 @@ final class MapDraft
     }
 
     /**
-     * Line and fill values as one SW Maps style; SW Maps draws line and fill in one colour.
+     * Line and fill values as SW Maps style: `color` is the line (outline) colour, `fillColor` is only set when it
+     * differs (without it an area is filled with its outline colour).
      *
      * @return array<string, scalar>
      */
     public function style(mixed $lineColor, mixed $fillColor, mixed $lineOpacity, mixed $fillOpacity, mixed $weight): array
     {
-        $line = self::color($lineColor);
         $fill = self::color($fillColor);
-        if ($line !== null && $fill !== null && $line !== $fill) {
-            $this->notice(MigrationNotice::ColorsMerged);
-        }
+        $color = self::color($lineColor) ?? $fill;
         $style = [];
-        $color = $fill ?? $line;
         if ($color !== null) {
             $style['color'] = $color;
+        }
+        if ($fill !== null && $fill !== $color) {
+            $style['fillColor'] = $fill;
         }
         foreach (['opacity' => $lineOpacity, 'fillOpacity' => $fillOpacity] as $key => $value) {
             $number = self::number($value);

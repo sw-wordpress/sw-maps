@@ -10,7 +10,7 @@
 
 - **Markerstandard pro Layer:** In den Layer-Einstellungen über das Regler-Symbol das Standard-Markersymbol aus der eingebauten Bibliothek und die Layerfarbe wählen. Importierte und neu angelegte Marker übernehmen diese Werte, sofern sie keine eigenen Werte haben und keine Kategorie oder Stilregel diese vorgibt.
 - **Kategorien** gelten seitenweit (Standortformular → *Kategorien verwalten*): Name, Farbe und Symbol. Ein Standort kann mehrere Kategorien haben; Farbe und Symbol der Kategorie mit der niedrigsten ID gelten, solange der Standort nichts Eigenes wählt (Reihenfolge Standort > Regel > Kategorie > Layer). **Stilregeln** je Layer (Layer-Einstellungen): „Standorte der Kategorie X erhalten diese Farbe“. Besucher filtern über die Legende, deren Knöpfe das Symbol zeigen (nicht nur die Farbe).
-- **Linien und Flächen:** Stärke, Muster (durchgezogen, gestrichelt, gepunktet), Deckkraft, Flächenfüllung; die Länge (Haversine) steht im Kopf des Formulars.
+- **Linien und Flächen:** Stärke, Muster (durchgezogen, gestrichelt, gepunktet), Deckkraft, Flächenfüllung; die Länge (Haversine) steht im Kopf des Formulars. Flächen haben eine Rahmen- und eine Füllfarbe; ohne eigene Füllfarbe wird mit der Rahmenfarbe gefüllt (*Wie Rahmen* setzt das zurück). Die Layer-Einstellungen bieten dasselbe als Standard; eine Farbe am Standort hat Vorrang vor der Füllfarbe des Layers.
 - **Zusatzfelder:** bis zu 10 Paare aus Bezeichnung und Wert, im Popup als Liste (reiner Text).
 
 ## Import

@@ -142,8 +142,15 @@ export function createStyleFunction(
       1,
       0.25,
     );
+    // Each level's own fill colour wins over its outline colour, so a location's colour still beats the layer's fill.
+    const fillColor = safeColor(
+      [meta.style, meta.categoryStyle, meta.layer.style]
+        .map((level) => level['fillColor'] ?? level['color'])
+        .find((value) => value !== undefined),
+      color,
+    );
     return remember(
-      `g|${color}|${weight}|${fillOpacity}|${opacity}|${dash?.join('-') ?? ''}|${meta.order}|${selected}`,
+      `g|${color}|${fillColor}|${weight}|${fillOpacity}|${opacity}|${dash?.join('-') ?? ''}|${meta.order}|${selected}`,
       () =>
         new Style({
           stroke: new Stroke({
@@ -151,7 +158,7 @@ export function createStyleFunction(
             width: selected ? weight + 2 : weight,
             lineDash: dash,
           }),
-          fill: new Fill({ color: hexToRgba(color, fillOpacity) }),
+          fill: new Fill({ color: hexToRgba(fillColor, fillOpacity) }),
           image: new CircleStyle({ radius: 5, fill: new Fill({ color }) }),
           zIndex: meta.order * 100 + (selected ? 50 : 0),
         }),

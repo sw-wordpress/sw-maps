@@ -224,7 +224,7 @@ export function fakeApi(): FakeApi {
                 title: 'Sachsen',
                 features: 6,
                 skipped: 0,
-                notices: { colors_merged: 1 },
+                notices: { shape_approximated: 1 },
                 migrated_map_id: null,
               },
               {
