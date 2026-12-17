@@ -6,10 +6,10 @@
         "sw-maps/sw-maps": "*@dev"
     },
     "require-dev": {
-        "johnpbloch/wordpress-core": "^6.8",
+        "johnpbloch/wordpress-core": "^7.1",
         "phpunit/phpunit": "^9.6",
-        "wp-phpunit/wp-phpunit": "^6.8",
-        "yoast/phpunit-polyfills": "^2.0"
+        "wp-phpunit/wp-phpunit": "^7.1",
+        "yoast/phpunit-polyfills": "^4.0"
     },
     "config": {
         "platform": {
