@@ -30,3 +30,8 @@ Nicht übernommen: Backup/Restore-Logik, Restore-App, Update-Mechanismus (X-01).
 ## Audits und SonarQube (M4-05)
 - `composer audit --locked` und `npm audit` laufen in jedem PR und täglich (`security-audit.yml`). Stand der Prüfung: keine Befunde in Composer, Admin-App, Renderer, Kartenverträgen und E2E.
 - SonarQube analysiert Pull Requests (nur neuer Code) und seit M4-05 auch jeden Push auf `main` (gesamter Code). Stand der Prüfung: keine offenen Issues und Security-Hotspots; eine vollständige Analyse von `main` lag bis dahin nicht vor und entsteht mit dem nächsten Merge.
+
+## Automatische Updates (Dependabot)
+- `.github/dependabot.yml`: monatlich, gruppiert nach Frontend Libs (npm, Laufzeit), Backend Libs (Composer, Laufzeit), Build Tools (Entwicklung) und GitHub Actions; Major-Updates stehen in eigenen Gruppen. 7 Tage Cooldown (Major 30), Sicherheitsupdates ausgenommen.
+- `@types/node` bleibt auf der Major-Version der Node-Version aus `.nvmrc`.
+- Dependabot-PRs führen die Quality-Gates aus; der SonarQube-Job läuft dafür nicht (fehlender Secret-Zugriff). Nach npm-Updates der gebündelten Module prüft CI `THIRD-PARTY-NOTICES.txt`; bei Abweichung `node scripts/third-party-notices.mjs` ausführen und committen.
