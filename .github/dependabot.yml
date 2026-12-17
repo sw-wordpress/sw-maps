@@ -1,0 +1,101 @@
+# Dependabot: monatlich und gruppiert, damit nur wenige Pull Requests entstehen.
+# Pro Ökosystem höchstens drei Gruppen-PRs je Lauf:
+#   Frontend Libs (npm, Laufzeit), Build Tools (npm/Composer, Entwicklung), Backend Libs (Composer, Laufzeit).
+# Minor/Patch und Major sind getrennt, damit ein Major-Sprung nicht alle Updates blockiert.
+# Sicherheitsupdates laufen unabhängig von Zeitplan, Cooldown und Gruppen.
+version: 2
+
+updates:
+  # Frontend: Admin-App, OpenLayers-Renderer, Kartenverträge, E2E
+  - package-ecosystem: npm
+    directories:
+      - /apps/admin
+      - /packages/renderer-openlayers
+      - /packages/map-contracts
+      - /e2e
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      frontend-libs:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      frontend-libs-major:
+        dependency-type: production
+        update-types:
+          - major
+      build-tools:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      build-tools-major:
+        dependency-type: development
+        update-types:
+          - major
+    ignore:
+      # Node-Version folgt .nvmrc (22)
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+
+  # Backend und PHP-Werkzeuge: Plugin-Root und WordPress-Testumgebung
+  - package-ecosystem: composer
+    directories:
+      - /
+      - /tests/wp
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      backend-libs:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      backend-libs-major:
+        dependency-type: production
+        update-types:
+          - major
+      build-tools:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      build-tools-major:
+        dependency-type: development
+        update-types:
+          - major
+
+  # GitHub Actions (per SHA gepinnt, Dependabot aktualisiert SHA und Versionskommentar)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(ci)"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
