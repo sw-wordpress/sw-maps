@@ -47,6 +47,10 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+      # TypeScript 7 (native compiler) bricht vue-tsc und typescript-eslint; erst nach deren Unterstützung freigeben
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   # Backend und PHP-Werkzeuge: Plugin-Root und WordPress-Testumgebung
   - package-ecosystem: composer
