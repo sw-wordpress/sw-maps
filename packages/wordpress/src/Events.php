@@ -47,6 +47,7 @@ final class Events implements EventsInterface {
 	/**
 	 * @param non-empty-string         $hook Action name.
 	 * @param int|array<string, mixed> ...$args Action arguments.
+	 * @no-named-arguments
 	 */
 	private function fire( string $hook, int|array ...$args ): void {
 		try {
