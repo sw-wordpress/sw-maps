@@ -12,12 +12,9 @@ Task-IDs sind stabil. Jede Aufgabe liefert Tests, i18n (de/en), Dokumentation un
 
 ## M4 – Vorbereitung 1.0 (P§16 Phase 4)
 
-- [ ] M4-04: Übersetzungen de/en vollständig und geprüft; Paritätstests grün
-- [ ] M4-06: Vollständige E2E-Läufe auf dem Release-Kandidaten ohne Retries
-- [ ] M4-07: Coverage-Nachweis >80 % (PHP und JS/TS getrennt), PHPStan Level 8 ohne Baseline
 - [ ] M4-08: Release-ZIP prüfen (Struktur, Aktivierung, Multisite) und 1.0 freigeben
 
 ## Offen / separat zu klären
 
-- [ ] X-02: Native-Speaker-Review der Übersetzungen
+- [ ] X-02: Native-Speaker-Review der Übersetzungen (blockiert 1.0 nicht)
 - [ ] X-03: Nach 1.0: Auswahl aus [docs/BACKLOG.md](docs/BACKLOG.md) (Google-Adapter, Routing, Standortportal, …) neu priorisieren

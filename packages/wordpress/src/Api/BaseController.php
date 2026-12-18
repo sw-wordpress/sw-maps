@@ -135,8 +135,12 @@ abstract class BaseController {
 	 * @return array<string, mixed>
 	 */
 	protected function body( \WP_REST_Request $request ): array {
-		$out = array();
-		foreach ( $request->get_json_params() as $key => $value ) {
+		$params = $request->get_json_params();
+		$out    = array();
+		if ( ! is_array( $params ) ) {
+			return $out; // A JSON scalar (e.g. `5`) is not a request body object.
+		}
+		foreach ( $params as $key => $value ) {
 			$out[ (string) $key ] = $value;
 		}
 		return $out;

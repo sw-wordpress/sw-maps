@@ -40,6 +40,8 @@
 
 ### Bugs
 
+- REST-Anfragen mit einem JSON-Skalar als Body (z. B. `5`) lieferten einen Serverfehler statt eines Validierungsfehlers (400).
+- Administrationshinweis beim Aktivieren eines externen Kartenanbieters nennt die IP-Adresse der Besucher statt „Ihre IP-Adresse“.
 - Die Schlüsselanleitung vergibt für neu erzeugte SW-Maps-Schlüssel eine aus dem öffentlichen Schlüssel abgeleitete Key-ID.
 - Serveranfragen bleiben bei der geprüften IP-Adresse. IPv4-gemappte IPv6-Adressen werden vor der Netzprüfung normalisiert. Gültige DNS-Namen werden von numerischen IP-Schreibweisen unterschieden.
 - Dichte Polygonringe bleiben in der Kartenausgabe gültig.
@@ -52,7 +54,9 @@
 
 ### Other topics
 
+- Abhängigkeiten aktualisiert: GitHub Actions, Frontend Libs, Build Tools (npm, Composer) und die WordPress-Testumgebung (WordPress 7.1, PHPUnit Polyfills 4). TypeScript bleibt bei 6.0 (7.0 bricht `vue-tsc` und `typescript-eslint`).
 - Dependabot-Konfiguration: monatliche, gruppierte Updates (Frontend Libs, Build Tools, Backend Libs, GitHub Actions; Major getrennt) mit 7 Tagen Cooldown.
+- Block-Editor-Skript in der JS-Coverage-Messung; E2E-Tests für Undo/Redo und mobile Vorschau nutzen die Kachel-Mocks und warten auf ein stabiles Layout; ESLint ignoriert Playwright-Artefakte.
 - Benutzerhandbuch ergänzt: Importformate, Fehlerbehebung, Seite für Entwickler; Installation mit Update- und Migrationshinweis.
 - `THIRD-PARTY-NOTICES.txt` mit den Lizenzen aller ausgelieferten Bibliotheken und Schriften, aus dem Build erzeugt und in CI und Release-Build geprüft; SonarQube analysiert zusätzlich jeden Stand von `main`.
 - Hook-API in Version 1 festgeschrieben: `swmap_import_completed` meldet Datei-, Paket- und Migrationsimporte mit versionierten Daten; Contract-Tests prüfen Doku und Code. Registrierbare Datenquellen sind auf nach 1.0 verschoben.

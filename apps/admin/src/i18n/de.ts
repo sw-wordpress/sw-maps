@@ -405,7 +405,7 @@ const de: Messages = {
     testFailed: 'Verbindung fehlgeschlagen.',
     externalTitle: 'Anbieter aktivieren?',
     externalBody:
-      'Die Browser der Besucher fordern Kartenkacheln von diesen Servern an. Ihre IP-Adresse wird übertragen:',
+      'Die Browser der Besucher fordern Kartenkacheln von diesen Servern an. Dabei wird die IP-Adresse der Besucher übertragen:',
     enable: 'Aktivieren',
     osmNotice:
       'Die öffentlichen OpenStreetMap-Kachelserver sind keine unbegrenzte Hosting-Infrastruktur; Nutzungsrichtlinie prüfen oder einen eigenen Kachelserver verwenden.',

@@ -180,6 +180,31 @@ final class RestApiTest extends SwMapsTestCase {
 		$this->assertSame( 404, $this->rest( 'GET', '/layers/999999' )->get_status() );
 	}
 
+	/**
+	 * @dataProvider scalar_json_bodies
+	 */
+	public function test_json_scalar_body_is_a_validation_error_not_a_php_warning( string $raw ): void {
+		$this->as_role( 'administrator' );
+		$request = new \WP_REST_Request( 'POST', '/sw-maps/v1/maps' );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( $raw );
+		$response = rest_get_server()->dispatch( $request );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'swmap_invalid_param', $response->get_data()['code'] );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function scalar_json_bodies(): array {
+		return array(
+			'number' => array( '5' ),
+			'string' => array( '"x"' ),
+			'true'   => array( 'true' ),
+			'null'   => array( 'null' ),
+		);
+	}
+
 	public function test_pagination_headers_and_limits(): void {
 		$this->as_role( 'administrator' );
 		for ( $i = 1; $i <= 3; $i++ ) {

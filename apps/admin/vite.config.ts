@@ -95,6 +95,7 @@ export default defineConfig({
       include: [
         'src/**/*.{ts,vue}',
         '../../assets/js/swmaps-updates.js',
+        '../../blocks/map/index.js',
         '../../scripts/vite-third-party.mjs',
         '../../scripts/third-party-notices.mjs',
       ],
