@@ -53,17 +53,13 @@ const statusOptions = computed(() => [
   { value: 'published', label: t('common.published') },
 ]);
 
-const toggles = [
-  'scrollZoom',
-  'touch',
-  'drag',
-  'zoomControls',
-  'fullscreen',
-  'scale',
-  'showList',
-  'clickToLoad',
-  'cluster',
-  'ajax',
+const toggleGroups = [
+  {
+    title: 'groupMap',
+    keys: ['drag', 'touch', 'scrollZoom', 'zoomControls', 'fullscreen', 'scale', 'clickToLoad'],
+  },
+  { title: 'groupLocations', keys: ['showList', 'showSearch', 'showCategoryFilter', 'ajax'] },
+  { title: 'groupMarkers', keys: ['cluster'] },
 ] as const;
 
 function commitText(field: 'title' | 'description' | 'slug'): void {
@@ -209,6 +205,8 @@ function commitSettings(): void {
     <q-toggle
       :model-value="map.viewport.autoBounds"
       :label="t('mapForm.autoBounds')"
+      left-label
+      class="swmap-toggle-row"
       data-test="auto-bounds"
       @update:model-value="emit('patch', { viewport: { autoBounds: $event } })"
     />
@@ -247,14 +245,24 @@ function commitSettings(): void {
         @blur="commitSettings"
       />
     </div>
-    <div>
+    <div
+      v-for="group in toggleGroups"
+      :key="group.title"
+      role="group"
+      :aria-labelledby="`swmap-${group.title}`"
+      class="swmap-field"
+    >
+      <div :id="`swmap-${group.title}`" class="text-subtitle2">
+        {{ t(`mapForm.${group.title}`) }}
+      </div>
       <q-toggle
-        v-for="key in toggles"
+        v-for="key in group.keys"
         :key="key"
         :model-value="map.settings[key]"
-        :label="t(`mapForm.${key}` as 'mapForm.scrollZoom')"
+        :label="t(`mapForm.${key}`)"
         :data-test="`toggle-${key}`"
-        class="block"
+        left-label
+        class="swmap-toggle-row"
         @update:model-value="emit('patch', { settings: { [key]: $event } })"
       />
     </div>

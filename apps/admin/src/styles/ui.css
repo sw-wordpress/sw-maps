@@ -305,6 +305,20 @@ body.q-body--prevent-scroll {
   outline: 3px solid var(--swmap-focus);
   outline-offset: 1px;
 }
+/* Outlined fields: Quasar draws its own focus border; a second outline looked doubled. */
+.swmap-root .q-field--outlined:focus-within .q-field__control {
+  outline: none;
+}
+.swmap-root .q-field--outlined.q-field--focused .q-field__control:after {
+  border-color: var(--swmap-focus);
+}
+.swmap-root .q-field__native:focus,
+.swmap-root .q-field__input:focus {
+  /* WordPress admin styles add their own border and shadow to focused inputs. */
+  box-shadow: none;
+  border-color: transparent;
+  outline: none;
+}
 .swmap-root .q-field__native:focus-visible,
 .swmap-root .q-field__input:focus-visible {
   outline: none;
@@ -394,6 +408,18 @@ body.q-body--prevent-scroll {
 .swmap-root .q-toggle__label,
 .swmap-root .q-checkbox__label {
   font-size: 14px;
+}
+/* Settings rows: label on the left, switch on the right. The extra classes outrank Quasar's `.row.inline`. */
+.swmap-root .swmap-toggle-row.q-toggle.inline {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -8px;
+  padding: 0 0 0 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+.swmap-root .swmap-toggle-row.q-toggle.inline:hover {
+  background-color: var(--swmap-surface-3);
 }
 .swmap-root .q-dialog__backdrop {
   background: var(--swmap-overlay);

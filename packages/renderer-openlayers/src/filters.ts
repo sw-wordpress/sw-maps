@@ -44,9 +44,9 @@ export function buildFilterBar(
   data: MapRenderData,
   onChange: (state: FilterState) => void,
 ): FilterBar | null {
-  const categories = data.categories ?? [];
+  const categories = data.settings.showCategoryFilter ? (data.categories ?? []) : [];
   const total = data.layers.reduce((n, l) => n + l.features.length, 0);
-  const searchable = total >= MIN_FEATURES_FOR_SEARCH;
+  const searchable = data.settings.showSearch && total >= MIN_FEATURES_FOR_SEARCH;
   if (categories.length === 0 && !searchable) return null;
 
   const element = doc.createElement('div');

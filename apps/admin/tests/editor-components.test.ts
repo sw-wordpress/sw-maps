@@ -621,10 +621,29 @@ describe('MapSettingsForm', () => {
     expect(w.emitted('patch')).toBeUndefined();
   });
 
+  it('groups the switches by map, locations and markers', () => {
+    const w = mount(MapSettingsForm, { props });
+    const groups = w
+      .findAll('[role=group][aria-labelledby^=swmap-group]')
+      .map((g) => [
+        w.find(`#${g.attributes('aria-labelledby')}`).text(),
+        g.findAll('[data-test^=toggle-]').map((x) => x.attributes('data-test')!.slice(7)),
+      ]);
+    expect(groups).toEqual([
+      [
+        'Map',
+        ['drag', 'touch', 'scrollZoom', 'zoomControls', 'fullscreen', 'scale', 'clickToLoad'],
+      ],
+      ['Locations', ['showList', 'showSearch', 'showCategoryFilter', 'ajax']],
+      ['Markers', ['cluster']],
+    ]);
+  });
+
   it('toggles interaction settings, auto bounds, status and provider', async () => {
     const w = mount(MapSettingsForm, { props });
     await w.find('[data-test=toggle-scrollZoom]').trigger('click');
     await w.find('[data-test=toggle-clickToLoad]').trigger('click');
+    await w.find('[data-test=toggle-showSearch]').trigger('click');
     await w.find('[data-test=auto-bounds]').trigger('click');
     for (const select of w.findAllComponents({ name: 'QSelect' }))
       select.vm.$emit('update:modelValue', 'published');
@@ -633,6 +652,7 @@ describe('MapSettingsForm', () => {
       expect.arrayContaining([
         { settings: { scrollZoom: true } },
         { settings: { clickToLoad: true } },
+        { settings: { showSearch: false } },
         { viewport: { autoBounds: false } },
         { status: 'published' },
       ]),
