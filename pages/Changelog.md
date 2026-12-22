@@ -4,6 +4,7 @@
 
 ### Other topics
 
+- Root-README nutzerorientiert überarbeitet: Funktionsüberblick, vorhandene Screenshots, Installationsweg, erste Karte, Datenschutz und Hilfe; Entwicklungsdetails nachgeordnet.
 - Benutzerhandbuch mit Navigation, lokaler Suche und einheitlichem Footer als GitHub Pages veröffentlichen; isolierter VitePress-Build und automatischer Deployment-Workflow.
 
 ## 1.0.0 (vorbereitet, noch nicht veröffentlicht)
