@@ -32,7 +32,9 @@ Die Vorschau schlägt die Zuordnung vor; sie lässt sich ändern.
 Texte werden als reiner Text übernommen. Bilder und Symbole werden nie importiert; Spalten wie `image` oder `icon` lösen einen Hinweis aus.
 
 ## Grenzen
-5 MiB je Datei, höchstens „Standorte pro Layer“ (*Einstellungen*) Standorte, 200 000 Koordinaten, Verschachtelungstiefe 32. Geometrien außerhalb ±180° Länge bzw. der Web-Mercator-Grenzen werden abgelehnt. Die wirksamen Werte zeigt der *Systemstatus*.
+5 MiB je Datei, höchstens „Standorte pro Layer“ (*Einstellungen*) Standorte, 200 000 Koordinaten insgesamt, höchstens 100 000 je Geometrie (auch bei Multi-Geometrien), Verschachtelungstiefe 32. Geometrien außerhalb ±180° Länge bzw. der Web-Mercator-Grenzen werden abgelehnt. Die wirksamen Werte zeigt der *Systemstatus*.
 
 ## Plugin-Datei
-Die Plugin-Datei (`*.json`, *Exportieren → Plugin-Datei (JSON)* in der Kartenliste) überträgt ganze Karten mit Layern, Stilen, Kategorien und Standorten zwischen Sites. Sie enthält keine Zugangsdaten und keine Medien; importierte Karten sind Entwürfe. Format: [REST-API](../docs/rest-api.md#export-m3).
+Die Plugin-Datei (`*.json`, *Exportieren → Plugin-Datei (JSON)* in der Kartenliste) überträgt ganze Karten mit Layern, Stilen, Kategorien und Standorten zwischen Sites. Sie enthält keine Zugangsdaten und keine Medien; importierte Karten sind Entwürfe. Format: [REST-API](https://github.com/sw-wordpress/sw-maps/blob/main/docs/rest-api.md#export-m3).
+
+Zum Einlesen in der Kartenliste **Kartendatei importieren** wählen, nicht den Importdialog im Editor. Nach dem Import den Kartenanbieter prüfen und bei Bedarf neu wählen: Die übernommene Karte verwendet zunächst den Standardanbieter, nicht die Anbieterzuordnung der Quellsite. Symbole und Bilder müssen neu zugewiesen werden.

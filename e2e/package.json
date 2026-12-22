@@ -1,6 +1,6 @@
 {
   "name": "sw-maps-e2e",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "SW Maps Playwright end-to-end tests (WordPress mode via bin/test-e2e.sh, mock mode without WordPress)",

@@ -17,7 +17,9 @@
 
 Für eine GeoJSON-Datei mit Punkten an der gewünschten Markerliste **In Layer importieren** wählen. Der Dialog öffnet sich mit dem Layer und dem Modus **Zu Layer hinzufügen**. Datei auswählen, **Prüfen** und **Importieren**. Vorhandene Marker bleiben erhalten.
 
-Über **Import** in der Kopfzeile des Editors (Recht *Importe ausführen*; ungespeicherte Änderungen vorher speichern): GeoJSON, GPX 1.0/1.1, CSV (Trennzeichen und Dezimaltrenner wählen). *Prüfen* zeigt Anzahl, Vorschau, Feldzuordnung, Hinweise und ungültige Einträge, ohne zu schreiben. Modi: neuer Layer, zu Layer hinzufügen, per externer ID aktualisieren (Bild und Symbol bleiben), Layerinhalt ersetzen (mit Bestätigung). Ungültige Einträge verhindern den Import, außer sie werden ausdrücklich übersprungen. Bilder und Symbole werden nicht importiert. Grenzen: 5 MiB, „Standorte pro Layer“ aus den Einstellungen, 200 000 Koordinaten; XML ohne DOCTYPE/Entities.
+Über **Import** in der Kopfzeile des Editors (Recht *Importe ausführen*; ungespeicherte Änderungen vorher speichern): GeoJSON, GPX 1.0/1.1, CSV (Trennzeichen und Dezimaltrenner wählen). *Prüfen* zeigt Anzahl, Vorschau, Feldzuordnung, Hinweise und ungültige Einträge, ohne zu schreiben. Modi: neuer Layer, zu Layer hinzufügen, per externer ID aktualisieren (Bild und Symbol bleiben), Layerinhalt ersetzen (mit Bestätigung). Ungültige Einträge verhindern den Import, außer sie werden ausdrücklich übersprungen. Bilder und Symbole werden nicht importiert. Grenzen: 5 MiB, „Standorte pro Layer“ aus den Einstellungen, 200 000 Koordinaten insgesamt und 100 000 je Geometrie (auch bei Multi-Geometrien); XML ohne DOCTYPE/Entities.
+
+Für wiederholte Aktualisierungen eine stabile externe ID zuordnen und denselben Ziellayer wählen. Ohne passende ID entstehen neue Standorte; IDs werden ohne Beachtung der Groß-/Kleinschreibung verglichen. Leere importierte Textfelder lassen vorhandene Inhalte unverändert.
 
 ### GeoJSON nach Eigenschaften filtern
 
@@ -26,10 +28,12 @@ Trage unter **Eigenschaften filtern** ein JSON-Objekt ein, etwa `{"properties.la
 Für einen neuen Layer kannst du Eigenschaften im Namen verwenden, zum Beispiel `Laternen – {lamp_type}`. Das Fragezeichen am Feld zeigt ein Beispiel. **Prüfen** zeigt den aufgelösten Namen, die ersten zehn importierbaren Einträge und die ausgefilterte Anzahl. Wenn Treffer verschiedene Layernamen ergeben oder ein Wert fehlt, grenze den Filter ein oder verwende einen festen Namen.
 
 ## Große Karten
-*Standorte für den sichtbaren Ausschnitt nachladen* (Kartenreiter) lädt nur den sichtbaren Bereich (öffentlicher Endpunkt, begrenzt, entprellt); die Standortliste entfällt dann. Lange Tracks werden für die Ausgabe vereinfacht; die gespeicherte Geometrie bleibt unverändert. *Standortsuche* blendet das Suchfeld über der Karte aus; eingeschaltet erscheint es ab fünf Standorten. *Kategoriefilter* blendet die Kategorieknöpfe aus; Farben und Symbole der Kategorien bleiben. *Nahe Marker gruppieren* schaltet das Clustering ab; Marker, die sich durch Zoomen nicht trennen lassen (gleiche Stelle), öffnen beim Klick eine Auswahlliste.
+*Standorte für den sichtbaren Ausschnitt nachladen* (Kartenreiter) lädt nur den sichtbaren Bereich (öffentlicher Endpunkt, begrenzt, entprellt); die Standortliste entfällt dann. Lange Tracks werden für die Ausgabe vereinfacht; die gespeicherte Geometrie bleibt unverändert. *Standortsuche* und *Kategoriefilter* schalten das Suchfeld beziehungsweise die Kategorieknöpfe ein oder aus. Bei eingeschalteter Suche erscheint das Suchfeld ab fünf Standorten; ohne Kategoriefilter bleiben Farben und Symbole der Kategorien erhalten. *Nahe Marker gruppieren* schaltet das Clustering ein oder aus; Marker, die sich durch Zoomen nicht trennen lassen (gleiche Stelle), öffnen beim Klick eine Auswahlliste.
 
 ## Speichern
 Änderungen werden erst mit **Speichern** übernommen. Ungespeicherte Änderungen warnen beim Verlassen. *Rückgängig/Wiederholen* gilt für lokale Änderungen bis zum Speichern. Es gibt weder Sperren noch Revisionen: der letzte Speichervorgang gilt.
+
+**Ausnahme:** Unter *Kategorien verwalten* werden Kategorien seitenweit sofort gespeichert oder gelöscht. Diese Änderungen sind nicht Teil der lokalen Kartenänderungen und lassen sich nicht mit *Rückgängig/Wiederholen* zurücknehmen; das Löschen entfernt auch die Kategoriezuordnungen.
 
 ## Popups und Sicherheit
 Popups entstehen ausschließlich aus den strukturierten Feldern; Texte werden als Text ausgegeben (kein HTML). Links sind auf `http(s)`, `mailto` und `tel` beschränkt. Eigene Symbole und Bilder kommen aus der Mediathek (nur JPEG, PNG, GIF, WebP).

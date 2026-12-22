@@ -8,8 +8,8 @@
 - **Caching und Optimierung:** Plugins, die Skripte zusammenfassen oder verzögern, dürfen `swmaps-viewer.js` nicht verändern. Die Browser-Konsole zeigt Ladefehler.
 
 ## Hintergrundkarte fehlt oder ist grau
-- Unter *Anbieter* *Verbindung testen*. Ein Fehler dort betrifft den Server; klappt der Test, aber nicht die Anzeige, blockiert der Browser (Content-Security-Policy, Werbeblocker) den Kachelserver.
-- Schlüssel: Die im Anbieter genannte Konstante muss in `wp-config.php` definiert sein; *Verbindung testen* zeigt, ob der Schlüssel funktioniert.
+- Unter *Anbieter* *Verbindung testen*. Ein Fehler dort betrifft die serverseitige Anfrage. Klappt der Test, aber nicht die Anzeige, die Browser-Konsole auf URL-, Authentifizierungs-, Content-Security-Policy- und Werbeblockerfehler prüfen.
+- Schlüssel: `{key}` verwendet einen öffentlichen Browser-Schlüssel. Die geheime Konstante in `wp-config.php` wird dagegen nur beim serverseitigen Verbindungstest für `{secret}` eingesetzt und authentifiziert keine Besucherkacheln ([Anbieter](providers-and-privacy.md#anbieter)).
 - PMTiles: Der Server muss Range-Requests und CORS für die Website erlauben.
 
 ## Admin-Oberfläche
@@ -20,7 +20,7 @@
 ## Import und Migration
 | Meldung | Abhilfe |
 |---|---|
-| Datei zu groß / zu viele Standorte / zu viele Koordinaten | Datei teilen oder „Standorte pro Layer“ in den *Einstellungen* erhöhen; Grenzen siehe [Importformate](import-formats.md#grenzen) |
+| Datei zu groß / zu viele Standorte / zu viele Koordinaten | Datei bzw. zu komplexe Einzelgeometrien teilen oder vereinfachen. Nur die Standortanzahl lässt sich über „Standorte pro Layer“ erhöhen; diese Einstellung ändert keine Datei- oder Koordinatengrenzen. Siehe [Importformate](import-formats.md#grenzen) |
 | Unzulässige XML-Deklarationen | `DOCTYPE` und Entities aus der GPX-Datei entfernen |
 | Ungültige Einträge | Bericht prüfen, Datei korrigieren oder *Ungültige Einträge überspringen* wählen |
 | Migration: Auswahl überschreitet die Importgrenzen | weniger Karten auf einmal übernehmen oder Grenze erhöhen |
@@ -34,4 +34,4 @@ Eine abgelehnte Datei oder Migration schreibt nichts; es muss nichts aufgeräumt
 - Serverseitige Anfragen brauchen die PHP-Erweiterung cURL.
 
 ## Systemstatus
-*Systemstatus* zeigt Plugin- und Schemaversion, Grenzen und auf Knopfdruck die Erreichbarkeit der Anbieter. Steht beim Datenbankschema „Reparatur nötig“: Ist die gespeicherte Version älter als die erwartete, läuft die Aktualisierung beim nächsten Seitenaufruf von selbst; bleibt der Hinweis, steht der Grund im PHP-Fehlerprotokoll. Fehlen Tabellen bei aktueller Version (etwa nach einer unvollständigen Wiederherstellung), legt das Plugin sie nicht neu an: die Tabellen `{prefix}swmap_*` aus der Sicherung zurückspielen ([Datensicherung](../docs/lifecycle.md)). Fehler der REST-API stehen mit dem Präfix `sw-maps:` im PHP-Fehlerprotokoll.
+*Systemstatus* zeigt Plugin- und Schemaversion, Grenzen und auf Knopfdruck die Erreichbarkeit der Anbieter. Steht beim Datenbankschema „Reparatur nötig“: Ist die gespeicherte Version älter als die erwartete, läuft die Aktualisierung beim nächsten Seitenaufruf von selbst; bleibt der Hinweis, steht der Grund im PHP-Fehlerprotokoll. Fehlen Tabellen bei aktueller Version (etwa nach einer unvollständigen Wiederherstellung), legt das Plugin sie nicht neu an: die Tabellen `{prefix}swmap_*` aus der Sicherung zurückspielen ([Datensicherung](https://github.com/sw-wordpress/sw-maps/blob/main/docs/lifecycle.md)). Fehler der REST-API stehen mit dem Präfix `sw-maps:` im PHP-Fehlerprotokoll.

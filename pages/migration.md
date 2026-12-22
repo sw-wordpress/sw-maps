@@ -1,13 +1,13 @@
 # Migration aus WP Go Maps und MapPress
 
-Unter **Karten → Migration** übernimmt SW Maps Karten aus WP Go Maps und MapPress. Die Seite steht Nutzern mit dem Recht `swmap_manage_imports` zur Verfügung (standardmäßig Administratoren). Das Quell-Plugin muss installiert sein, aber nicht aktiv; seine Daten werden nur gelesen und nicht verändert.
+Unter **Karten → Migration** übernimmt SW Maps Karten aus WP Go Maps und MapPress. Die Seite steht Nutzern mit dem Recht `swmap_manage_imports` zur Verfügung (standardmäßig Administratoren). Die Datenbanktabellen des Quell-Plugins müssen vorhanden sein; das Plugin selbst muss nicht aktiv oder installiert sein. Seine Daten werden nur gelesen und nicht verändert.
 
 ## Ablauf
 
 1. Karten auswählen. Die Tabelle zeigt je Karte die Zahl der Objekte, die übernommen werden, und Hinweise zu allem, was sich ändert oder fehlt.
-2. **Als Entwurf übernehmen**. Jede Quellkarte wird zu einer neuen Entwurfskarte mit einem Layer. Mehrere Karten werden gemeinsam angelegt oder gar nicht (etwa wenn die Importgrenzen in den Einstellungen überschritten sind).
+2. **Als Entwurf übernehmen**. Jede Quellkarte wird zu einer neuen Entwurfskarte mit einem Layer. Höchstens 100 Karten pro Durchlauf wählen; größere Bestände in mehreren Durchläufen übernehmen. Mehrere Karten werden gemeinsam angelegt oder gar nicht (etwa wenn die Importgrenzen in den Einstellungen überschritten sind).
 3. Karten im Editor prüfen, Symbole und Bilder neu zuweisen und veröffentlichen.
-4. Bisherige Einbindungen (Shortcodes `[wpgmza id=…]` und `[mappress mapid=…]`, Blöcke) in Seiten und Beiträgen durch `[sw_map id=…]` oder den Block **SW Maps** ersetzen. Die neuen Shortcodes stehen nach der Migration auf der Seite.
+4. Bisherige Einbindungen (Shortcodes `[wpgmza id=…]` und `[mappress mapid=…]`, Blöcke) in Seiten und Beiträgen durch `[sw_map id=…]` oder den Block **SW Map** ersetzen. Die neuen Shortcodes stehen nach der Migration auf der Seite.
 
 Bereits übernommene Karten sind markiert. Eine erneute Migration legt nach Rückfrage weitere Entwürfe an; vorhandene Karten werden nie überschrieben.
 
