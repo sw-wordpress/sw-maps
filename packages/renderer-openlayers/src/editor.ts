@@ -29,6 +29,7 @@ export class EditableOpenLayersRenderer extends OpenLayersRenderer implements Ed
   private draw: Draw | null = null;
   private modify: Modify | null = null;
   private snap: Snap | null = null;
+  private drawnAt = -Infinity;
 
   constructor() {
     super({ popups: false });
@@ -64,6 +65,7 @@ export class EditableOpenLayersRenderer extends OpenLayersRenderer implements Ed
     if (tool === 'select') return;
     const draw = new Draw({ source: undefined, type: DRAW_TYPES[tool] });
     draw.on('drawend', (event) => {
+      this.drawnAt = performance.now();
       const geometry = fromOlFeature(event.feature);
       if (geometry) this.editEvents.emit('draw', { geometry });
     });
@@ -88,7 +90,11 @@ export class EditableOpenLayersRenderer extends OpenLayersRenderer implements Ed
   }
 
   protected override onMapClick(event: Parameters<OpenLayersRenderer['onMapClick']>[0]): void {
-    if (this.tool === 'select') super.onMapClick(event);
+    if (this.tool !== 'select') return;
+    // OpenLayers reports `singleclick` 250 ms late, with the original pointerdown. The click that finished a drawing
+    // must not change the selection: the new marker's icon may not be loaded yet, so it would deselect the marker.
+    if (event.originalEvent.timeStamp <= this.drawnAt) return;
+    super.onMapClick(event);
   }
 
   override destroy(): void {
