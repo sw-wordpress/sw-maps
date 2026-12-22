@@ -39,9 +39,7 @@ Einzelsite und Multisite werden unterstützt. Composer und Node.js sind nur für
 
 ## Installation
 
-**Version 1.0.0 ist vorbereitet, aber noch nicht veröffentlicht.** Bis zur Veröffentlichung lässt sich ein Installationspaket mit `make dist` bauen; siehe [Mitentwickeln](#mitentwickeln).
-
-Sobald ein Release verfügbar ist:
+Das Release **1.0.0** enthält das installierbare Plugin-ZIP.
 
 1. Unter [Downloads](https://github.com/sw-wordpress/sw-maps/releases) das gebaute Plugin-ZIP `sw-maps-<version>.zip` herunterladen. Die automatisch angebotenen GitHub-Quellcodearchive sind kein Ersatz für das Installationspaket.
 2. In WordPress **Plugins → Installieren → Plugin hochladen** öffnen und das ZIP auswählen.
@@ -89,7 +87,7 @@ make dist
 - [PHP-API, Hooks, REST und WP-CLI](https://sw-wordpress.github.io/sw-maps/developers.html)
 - [Projektregeln](AGENTS.md), [Codestil](CODE-STYLE.md) und [Produktplan](docs/PLAN.md)
 - [Offene Aufgaben](TODO.md) und [erledigte Arbeiten](DONE.md)
-- [Release-Notes-Entwurf für 1.0.0](docs/RELEASE-NOTES-1.0.0.md) und [Release-/Update-Betrieb](docs/GITHUB-UPDATES-BETRIEB.md)
+- [Release Notes für 1.0.0](docs/RELEASE-NOTES-1.0.0.md) und [Release-/Update-Betrieb](docs/GITHUB-UPDATES-BETRIEB.md)
 
 ## Lizenz
 

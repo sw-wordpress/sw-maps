@@ -1,6 +1,6 @@
-# SW Maps 1.0.0 – Release Notes (Entwurf)
+# SW Maps 1.0.0 – Release Notes
 
-Vorbereitung für die erste stabile Veröffentlichung; noch nicht veröffentlicht. Das Veröffentlichungsdatum wird erst beim Release gesetzt.
+Veröffentlicht am 22. Dezember 2026. Erste stabile Veröffentlichung.
 
 SW Maps erstellt und verwaltet interaktive Karten in WordPress. OpenStreetMap ist ohne API-Schlüssel vorkonfiguriert; eigene Rasterkachelserver und Raster-PMTiles-Archive lassen sich als Anbieter verwenden. Das Plugin benötigt keine anderen SW-Plugins und enthält keine Telemetrie.
 
@@ -25,7 +25,7 @@ SW Maps erstellt und verwaltet interaktive Karten in WordPress. OpenStreetMap is
 ## Other topics
 
 - Lokal ausgelieferte Skripte, Symbole und Schriften; Lizenzhinweise der ausgelieferten Fremdbibliotheken im Paket.
-- Benutzerhandbuch für Installation, Karteneditor, Datenübernahme, Anbieter, Datenschutz und Fehlerbehebung.
+- Benutzerhandbuch für Installation, Karteneditor, Datenübernahme, Anbieter, Datenschutz und Fehlerbehebung als GitHub Pages mit Navigation, lokaler Suche und einheitlichem Footer; nutzerorientierte README mit Screenshots und Einstieg.
 - PHP-/Frontend-Qualitätsprüfungen, WordPress- und Multisite-Tests sowie Browserprüfungen gegen das tatsächlich gebaute Installations-ZIP.
 
 ## Dependencies
@@ -45,7 +45,3 @@ SW Maps erstellt und verwaltet interaktive Karten in WordPress. OpenStreetMap is
 - Der optionale Nachlademodus verzichtet auf die textuelle Standortliste. Für den barrierearmen textuellen Zugang den Standardmodus mit Standortliste verwenden.
 - Keine Revisionen oder Bearbeitungssperren: Bei gleichzeitiger Bearbeitung gilt der letzte Speichervorgang.
 - Google-Maps-Adapter, Routing und weitere Backlog-Themen gehören nicht zu 1.0.
-
----
-
-Maintainer-Hinweis (nicht Teil der veröffentlichten Release Notes): Stefans manuelle Prüfung mit dem ZIP aus `make dist` und der zusätzliche Plugin-Durchlauf sind bestätigt. Ein gesonderter manueller Multisite-Test wurde dabei nicht ausdrücklich benannt. Vor der Veröffentlichung `pages/Changelog.md` auf die tatsächliche Version mit Veröffentlichungsdatum umstellen. Der aktuelle Tag-Workflow verwendet diese Datei vollständig als Release-Text; dieser Entwurf wird nicht automatisch eingelesen. Das Release-Skript setzt Version und lokalen Tag, übernimmt aber weder diese Changelog-Umstellung noch den vorgeschriebenen Coauthor-Trailer. Veröffentlichung und etwaige Änderungen an der Release-Automatisierung benötigen eine separate Freigabe.

@@ -1,13 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### Other topics
-
-- Root-README nutzerorientiert überarbeitet: Funktionsüberblick, vorhandene Screenshots, Installationsweg, erste Karte, Datenschutz und Hilfe; Entwicklungsdetails nachgeordnet.
-- Benutzerhandbuch mit Navigation, lokaler Suche und einheitlichem Footer als GitHub Pages veröffentlichen; isolierter VitePress-Build und automatischer Deployment-Workflow.
-
-## 1.0.0 (vorbereitet, noch nicht veröffentlicht)
+## 1.0.0 – 2026-12-22
 
 ### Feature
 
@@ -30,7 +23,7 @@
 ### Other topics
 
 - Lokal ausgelieferte Skripte, Symbole und Schriften; Lizenzhinweise der ausgelieferten Fremdbibliotheken im Paket.
-- Benutzerhandbuch für Installation, Karteneditor, Datenübernahme, Anbieter, Datenschutz und Fehlerbehebung.
+- Benutzerhandbuch für Installation, Karteneditor, Datenübernahme, Anbieter, Datenschutz und Fehlerbehebung als GitHub Pages mit Navigation, lokaler Suche und einheitlichem Footer; nutzerorientierte README mit Screenshots und Einstieg.
 - PHP-/Frontend-Qualitätsprüfungen, WordPress- und Multisite-Tests sowie Browserprüfungen gegen das tatsächlich gebaute Installations-ZIP.
 
 ### Dependencies
