@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/sw-wordpress/sw-maps
  * Description:       Interactive maps with markers, lines and areas. OpenStreetMap without API keys, self-hosted tiles possible, no telemetry.
  * Update URI:        https://github.com/sw-wordpress/sw-maps
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.2
  * Author:            Stefan Warnat
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWMAPS_VERSION', '0.1.0' );
+define( 'SWMAPS_VERSION', '1.0.0' );
 define( 'SWMAPS_FILE', __FILE__ );
 define( 'SWMAPS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SWMAPS_URL', plugin_dir_url( __FILE__ ) );
