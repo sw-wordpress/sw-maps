@@ -60,14 +60,20 @@
 
 ### Other topics
 
-- Abhängigkeiten aktualisiert: GitHub Actions, Frontend Libs, Build Tools (npm, Composer) und die WordPress-Testumgebung (WordPress 7.1, PHPUnit Polyfills 4). TypeScript bleibt bei 6.0 (7.0 bricht `vue-tsc` und `typescript-eslint`).
+- Release Notes für die geplante Erstveröffentlichung 1.0.0 vorbereitet; Benutzerhandbuch zu Kartenanlage, Nachlademodus, sofort gespeicherten Kategorien, Schaltern, Anbieter-Schlüsseln, Importgrenzen, Aktualisierung per externer ID, Kartendateien und Migration abgeglichen; Handbuchübersicht und einheitlichen Open-Source-Footer ergänzt.
 - Dependabot-Konfiguration: monatliche, gruppierte Updates (Frontend Libs, Build Tools, Backend Libs, GitHub Actions; Major getrennt) mit 7 Tagen Cooldown.
 - Block-Editor-Skript in der JS-Coverage-Messung; E2E-Tests für Undo/Redo und mobile Vorschau nutzen die Kachel-Mocks und warten auf ein stabiles Layout; ESLint ignoriert Playwright-Artefakte.
 - Benutzerhandbuch ergänzt: Importformate, Fehlerbehebung, Seite für Entwickler; Installation mit Update- und Migrationshinweis.
 - `THIRD-PARTY-NOTICES.txt` mit den Lizenzen aller ausgelieferten Bibliotheken und Schriften, aus dem Build erzeugt und in CI und Release-Build geprüft; SonarQube analysiert zusätzlich jeden Stand von `main`.
 - Hook-API in Version 1 festgeschrieben: `swmap_import_completed` meldet Datei-, Paket- und Migrationsimporte mit versionierten Daten; Contract-Tests prüfen Doku und Code. Registrierbare Datenquellen sind auf nach 1.0 verschoben.
 - SonarQube wertet die Übersetzungskataloge der Admin-Oberfläche nicht mehr als Code-Duplikation.
-- Sicherheitsupdates der Entwicklungsabhängigkeiten in Admin-App, Renderer, Kartenverträgen und E2E-Tests: cross-spawn und minimatch aktualisiert, ESLint/TypeScript-ESLint der E2E-Tests angeglichen; js-beautify nutzt gezielt gepatchte glob- und editorconfig-Versionen.
 - Sicherheits-Fixtures (übergroße/ungültige Geometrien, feindliche Importdateien, Pfadschutz) und Lebenszyklus-Tests (BackupIt-Kompatibilität); `docs/lifecycle.md`.
 - Repository-Grundgerüst nach SW-BackupIt-Vorbild: Composer (PSR-4, Mozart-Konfiguration), PHPStan Level 8, PHPCS (PSR-12/WPCS), PHPUnit 11, WordPress-Integrationstests (Einzelsite/Multisite), Vitest mit strikter Coverage-Prüfung (> 80 %), Playwright (WordPress in Docker, Mock-Modus), Makefile, Release-ZIP mit Verifikation, Bundle-Budget, GitHub Actions, SonarQube-Konfiguration.
 - Dokumentation: Plan, ADRs, Datenbankschema, REST-Verträge, Hooks, MVP-Abnahme, Benutzerhandbuch.
+### Dependencies
+
+- GitHub Actions, Frontend-Bibliotheken, npm-/Composer-Buildwerkzeuge und WordPress-Testumgebung aktualisiert; Sicherheitsupdates für cross-spawn, minimatch, glob und editorconfig gebündelt übernommen. TypeScript bleibt wegen der Kompatibilität mit `vue-tsc` und `typescript-eslint` bei 6.0.
+
+---
+
+Open source by Stefan Warnat – free to use, free to change, better together.

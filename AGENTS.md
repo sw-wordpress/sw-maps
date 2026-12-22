@@ -27,7 +27,7 @@ Jede Änderung an sichtbaren Texten aktualisiert alle Sprachen (PHP-gettext in `
 
 ## Dokumentation
 - Knapp, ohne Wiederholungen; nur Entscheidungen, Sicherheitsdetails und Testhinweise; vorhandene Doku verlinken.
-- Jede Änderung aktualisiert `pages/Changelog.md` unter `Unreleased` (`Feature`, `Bugs`, `Other topics`); Kategorien nur mit Einträgen.
+- Jede Änderung aktualisiert `pages/Changelog.md` unter `Unreleased` (`Feature`, `Bugs`, `Other topics`, `Dependencies`); Kategorien nur mit Einträgen. Abhängigkeitsänderungen je Abschnitt kompakt unter `Dependencies` bündeln, auch in Release Notes.
 
 ## Tests und Coverage
 - Jede funktionale Änderung erhält Tests im selben Arbeitsschritt. Zeilenabdeckung **> 80 %** (genau 80 % reicht nicht), PHP und JS/TS getrennt; keine Dateien ausschließen oder Grenzen senken.

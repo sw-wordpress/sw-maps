@@ -1,7 +1,7 @@
 # Anbieter und Datenschutz
 
 ## Anbieter
-Unter *Anbieter* werden Rasterkacheln (XYZ) konfiguriert: URL mit `{z}/{x}/{y}`, Quellenangabe (Text, Links als `[Label](https://…)`), Zoomgrenzen, Kachelgröße, optionaler öffentlicher Schlüssel (`{key}` in der URL). Geheime Schlüssel gehören als Konstante in die `wp-config.php`; im Anbieter steht nur der **Name** der Konstante (muss mit `SWMAP_` beginnen, z. B. `SWMAP_TILES_KEY`; Kernkonstanten wie `DB_PASSWORD` sind nicht erlaubt). Der Schlüssel selbst wird nie gespeichert, exportiert oder an den Browser gesendet.
+Unter *Anbieter* werden Rasterkacheln (XYZ) konfiguriert: URL mit `{z}/{x}/{y}`, Quellenangabe (Text, Links als `[Label](https://…)`), Zoomgrenzen, Kachelgröße, optionaler öffentlicher Schlüssel (`{key}` in der URL). Geheime Schlüssel gehören als Konstante in die `wp-config.php`; im Anbieter steht nur der **Name** der Konstante (muss mit `SWMAP_` beginnen, z. B. `SWMAP_TILES_KEY`; Kernkonstanten wie `DB_PASSWORD` sind nicht erlaubt). Der geheime Schlüssel selbst wird nie gespeichert, exportiert oder an den Browser gesendet. `{secret}` wird nur für den serverseitigen Verbindungstest aufgelöst; damit lassen sich die Kachelanfragen der Besucher nicht authentifizieren. Für Browserkacheln ausschließlich einen vom Anbieter dafür vorgesehenen öffentlichen Schlüssel über `{key}` verwenden.
 
 Vor dem Aktivieren zeigt das Plugin, welche Server die Browser der Besucher kontaktieren. *Verbindung testen* ruft serverseitig eine Kachel ab.
 
@@ -20,3 +20,7 @@ Im Standortformular suchen *Koordinaten finden* und *Adresse finden* über Nomin
 Keine pauschale DSGVO-Zusicherung: Konfiguration und Texte sind zu prüfen.
 
 Serverseitige Verbindungstests und Geocoding benötigen die PHP-Erweiterung cURL. Für jeden Redirect wird die Zieladresse neu geprüft. Die Verbindung verwendet eine geprüfte IP direkt, mit dem ursprünglichen Hostnamen für TLS. HTTP-Proxys werden dafür umgangen.
+
+---
+
+Open source by Stefan Warnat – free to use, free to change, better together.

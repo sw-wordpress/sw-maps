@@ -8,3 +8,7 @@
 - **Mitentwickeln:** Aufbau, Befehle und Tests: [docs/development.md](../docs/development.md); Regeln in `AGENTS.md` und `CODE-STYLE.md`.
 
 Öffentlich und stabil ist nur, was in `docs/hooks.md` und `docs/rest-api.md` steht.
+
+---
+
+Open source by Stefan Warnat – free to use, free to change, better together.
