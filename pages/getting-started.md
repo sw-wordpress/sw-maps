@@ -3,7 +3,7 @@
 ## Installation
 Voraussetzungen: WordPress 6.4+, PHP 8.2+, MySQL oder MariaDB wie von WordPress 6.4 verlangt, Einzelsite oder Multisite. ZIP unter *Plugins → Installieren → Plugin hochladen* installieren und aktivieren. Es werden keine Schlüssel und keine Cloud-Dienste benötigt; OpenStreetMap ist vorkonfiguriert.
 
-Updates bietet die Pluginverwaltung an, nachdem ihre Signatur geprüft wurde; installiert werden sie nur manuell ([Betrieb](../docs/GITHUB-UPDATES-BETRIEB.md)). Karten aus WP Go Maps oder MapPress übernimmt die [Migration](migration.md).
+Updates bietet die Pluginverwaltung an, nachdem ihre Signatur geprüft wurde; installiert werden sie nur manuell ([Betrieb](https://github.com/sw-wordpress/sw-maps/blob/main/docs/GITHUB-UPDATES-BETRIEB.md)). Karten aus WP Go Maps oder MapPress übernimmt die [Migration](migration.md).
 
 ## Erste Karte
 1. Unter *Karten* **Neue Karte** wählen. Die Entwurfskarte wird direkt angelegt und im Editor geöffnet.
@@ -22,7 +22,3 @@ Standardmäßig enthält die Karte ihre Standortdaten direkt im HTML; dafür ist
 
 ## Berechtigungen
 Administratoren und Redakteure bearbeiten und veröffentlichen Karten; Anbieter, Einstellungen und Systemstatus bleiben Administratoren vorbehalten (Tabelle unter *Einstellungen*).
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.

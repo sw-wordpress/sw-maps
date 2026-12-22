@@ -37,7 +37,3 @@ Für einen neuen Layer kannst du Eigenschaften im Namen verwenden, zum Beispiel 
 
 ## Popups und Sicherheit
 Popups entstehen ausschließlich aus den strukturierten Feldern; Texte werden als Text ausgegeben (kein HTML). Links sind auf `http(s)`, `mailto` und `tel` beschränkt. Eigene Symbole und Bilder kommen aus der Mediathek (nur JPEG, PNG, GIF, WebP).
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.

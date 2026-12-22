@@ -13,8 +13,4 @@ SW Maps erstellt interaktive Karten mit Markern, Linien und Flächen. Karten las
 - [Für Entwickler](developers.md): PHP-API, Hooks, REST, WP-CLI
 - [Changelog](Changelog.md)
 
-Technische Dokumentation: [docs/](../docs/) (Plan, Datenbank, REST-API, Hooks, Entwicklung).
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.
+Technische Dokumentation: [docs/](https://github.com/sw-wordpress/sw-maps/tree/main/docs/) (Plan, Datenbank, REST-API, Hooks, Entwicklung).

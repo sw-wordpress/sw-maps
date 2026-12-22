@@ -2,7 +2,7 @@
 
 Interaktive Karten für WordPress: Marker, Linien, Flächen, GPX/GeoJSON/CSV. OpenStreetMap ohne API-Schlüssel, frei wählbare Kartenanbieter, selbst gehostet möglich, keine Telemetrie.
 
-Benutzerhandbuch: [pages/](pages/README.md). Plan: [docs/PLAN.md](docs/PLAN.md), offene Arbeit: [TODO.md](TODO.md), erledigt: [DONE.md](DONE.md).
+Benutzerhandbuch: [GitHub Pages](https://sw-wordpress.github.io/sw-maps/) ([Markdown im Repository](pages/README.md)). Plan: [docs/PLAN.md](docs/PLAN.md), offene Arbeit: [TODO.md](TODO.md), erledigt: [DONE.md](DONE.md).
 
 ## Voraussetzungen
 PHP 8.2+, WordPress 6.4+, MySQL/MariaDB wie von WordPress 6.4 verlangt (utf8mb4, InnoDB; Details in [docs/dependencies.md](docs/dependencies.md)), Einzelsite oder Multisite.

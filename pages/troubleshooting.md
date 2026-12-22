@@ -34,8 +34,4 @@ Eine abgelehnte Datei oder Migration schreibt nichts; es muss nichts aufgeräumt
 - Serverseitige Anfragen brauchen die PHP-Erweiterung cURL.
 
 ## Systemstatus
-*Systemstatus* zeigt Plugin- und Schemaversion, Grenzen und auf Knopfdruck die Erreichbarkeit der Anbieter. Steht beim Datenbankschema „Reparatur nötig“: Ist die gespeicherte Version älter als die erwartete, läuft die Aktualisierung beim nächsten Seitenaufruf von selbst; bleibt der Hinweis, steht der Grund im PHP-Fehlerprotokoll. Fehlen Tabellen bei aktueller Version (etwa nach einer unvollständigen Wiederherstellung), legt das Plugin sie nicht neu an: die Tabellen `{prefix}swmap_*` aus der Sicherung zurückspielen ([Datensicherung](../docs/lifecycle.md)). Fehler der REST-API stehen mit dem Präfix `sw-maps:` im PHP-Fehlerprotokoll.
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.
+*Systemstatus* zeigt Plugin- und Schemaversion, Grenzen und auf Knopfdruck die Erreichbarkeit der Anbieter. Steht beim Datenbankschema „Reparatur nötig“: Ist die gespeicherte Version älter als die erwartete, läuft die Aktualisierung beim nächsten Seitenaufruf von selbst; bleibt der Hinweis, steht der Grund im PHP-Fehlerprotokoll. Fehlen Tabellen bei aktueller Version (etwa nach einer unvollständigen Wiederherstellung), legt das Plugin sie nicht neu an: die Tabellen `{prefix}swmap_*` aus der Sicherung zurückspielen ([Datensicherung](https://github.com/sw-wordpress/sw-maps/blob/main/docs/lifecycle.md)). Fehler der REST-API stehen mit dem Präfix `sw-maps:` im PHP-Fehlerprotokoll.

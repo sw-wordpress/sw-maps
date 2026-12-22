@@ -7,7 +7,7 @@ Vor dem Aktivieren zeigt das Plugin, welche Server die Browser der Besucher kont
 
 Die öffentlichen OpenStreetMap-Kachelserver sind keine unbegrenzte Hosting-Infrastruktur: [Nutzungsrichtlinie](https://operations.osmfoundation.org/policies/tiles/) beachten oder einen eigenen Kachelserver eintragen.
 
-PMTiles: Typ *PMTiles-Archiv (Raster)* liest eine `.pmtiles`-Datei per Range-Request von einem eigenen Server (Range und CORS müssen erlaubt sein); Vektor-Archive werden nicht dargestellt ([ADR 0005](../docs/adr/0005-pmtiles-raster.md)). Der Host wird vor der Aktivierung als externer Request angezeigt.
+PMTiles: Typ *PMTiles-Archiv (Raster)* liest eine `.pmtiles`-Datei per Range-Request von einem eigenen Server (Range und CORS müssen erlaubt sein); Vektor-Archive werden nicht dargestellt ([ADR 0005](https://github.com/sw-wordpress/sw-maps/blob/main/docs/adr/0005-pmtiles-raster.md)). Der Host wird vor der Aktivierung als externer Request angezeigt.
 
 ## Geocoding
 Im Standortformular suchen *Koordinaten finden* und *Adresse finden* über Nominatim. Es gibt keine Autovervollständigung: Eine Anfrage entsteht nur nach Klick, und das Ergebnis wird erst nach Bestätigung übernommen. Der Text bzw. die Position verlässt dabei den Server in Richtung Geocoding-Dienst (Einstellungen → Geocoding; der öffentliche Server verlangt einen Kontakt, der im User-Agent steht, und erlaubt eine Anfrage pro Sekunde). Ein eigener Server in einem privaten Netz muss unter „Erlaubte Hosts“ eingetragen werden (SSRF-Schutz). Ein Schlüssel gehört in `wp-config.php` (`define( 'SWMAP_GEOCODER_KEY', '…' );`), nie in die Einstellungen.
@@ -20,7 +20,3 @@ Im Standortformular suchen *Koordinaten finden* und *Adresse finden* über Nomin
 Keine pauschale DSGVO-Zusicherung: Konfiguration und Texte sind zu prüfen.
 
 Serverseitige Verbindungstests und Geocoding benötigen die PHP-Erweiterung cURL. Für jeden Redirect wird die Zieladresse neu geprüft. Die Verbindung verwendet eine geprüfte IP direkt, mit dem ursprünglichen Hostnamen für TLS. HTTP-Proxys werden dafür umgangen.
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.

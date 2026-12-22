@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other topics
+
+- Benutzerhandbuch mit Navigation, lokaler Suche und einheitlichem Footer als GitHub Pages veröffentlichen; isolierter VitePress-Build und automatischer Deployment-Workflow.
+
 ## 1.0.0 (vorbereitet, noch nicht veröffentlicht)
 
 ### Feature
@@ -29,7 +35,3 @@
 ### Dependencies
 
 - Frontend-, PHP- und Entwicklungsabhängigkeiten einschließlich Testumgebung und GitHub Actions aktualisiert; Sicherheitsupdates der Entwicklungswerkzeuge gebündelt übernommen.
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.

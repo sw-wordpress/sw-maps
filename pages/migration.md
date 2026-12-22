@@ -33,7 +33,3 @@ Die Objekte behalten eine externe ID (`wpgmza-marker-12`, `mappress-poi-3`), üb
 - **Nicht übernommen** werden KML-Dateien, Beschriftungen und Bildüberlagerungen (WP Go Maps), nicht freigegebene Besuchereinträge (WP Go Maps) sowie Objekte ohne gültige Geometrie. Karten im Papierkorb der Quell-Plugins erscheinen nicht.
 - Gelesen werden die Tabellen `wpgmza*` (WP Go Maps) und `mapp_maps` (MapPress); geprüft mit WP Go Maps 10.2 und MapPress 2.98.
 - Leaflet Map wird nicht unterstützt.
-
----
-
-Open source by Stefan Warnat – free to use, free to change, better together.
