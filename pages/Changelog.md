@@ -37,9 +37,15 @@
 - Löschwarnung mit Export-Hinweis bei „Daten beim Deinstallieren löschen“.
 - Barrierefreiheit: Kontrast des Sprunglinks im Dunkelmodus und der Zusatzzeilen, ARIA-Rolle der Standortlisten; automatische axe-Prüfung aller Admin-Routen und der Frontend-Karte (hell/dunkel).
 - Große Tracks werden deutlich schneller für die Ausgabe vereinfacht; die Suche im Viewer ist entprellt.
+- Standortsuche und Kategoriefilter im Viewer pro Karte abschaltbar.
 
 ### Bugs
 
+- Bedienelemente und Popups der Karte bleiben lesbar, wenn das Theme eigene Farben für Schaltflächen und Texte setzt (z. B. weiße Schrift auf weißen Kategorieknöpfen).
+- Ein neu gesetzter Marker bleibt ausgewählt; das Standortformular schließt sich nicht mehr während der Eingabe.
+- Karteneinstellungen: Schalter stehen rechtsbündig neben ihrer Beschriftung und sind nach Karte, Standorten und Markern gruppiert.
+- Textfelder zeigen beim Fokus nur noch einen einzelnen Rahmen statt eines doppelten.
+- Das Titelfeld in der Kartenliste entfällt: „Neue Karte“ legt direkt eine Karte „Neue Karte“ bzw. „New map“ an, der Titel wird im Editor gesetzt.
 - REST-Anfragen mit einem JSON-Skalar als Body (z. B. `5`) lieferten einen Serverfehler statt eines Validierungsfehlers (400).
 - Administrationshinweis beim Aktivieren eines externen Kartenanbieters nennt die IP-Adresse der Besucher statt „Ihre IP-Adresse“.
 - Die Schlüsselanleitung vergibt für neu erzeugte SW-Maps-Schlüssel eine aus dem öffentlichen Schlüssel abgeleitete Key-ID.

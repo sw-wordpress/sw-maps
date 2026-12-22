@@ -151,6 +151,8 @@ export async function mockApi(page: Page): Promise<MockApi> {
           fullscreen: true,
           scale: true,
           showList: true,
+          showSearch: true,
+          showCategoryFilter: true,
           clickToLoad: false,
           cluster: true,
           ajax: false,

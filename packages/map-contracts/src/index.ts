@@ -100,6 +100,10 @@ export interface MapSettingsData {
   fullscreen: boolean;
   scale: boolean;
   showList: boolean;
+  /** Viewer only: search field above the map (shown from five locations on). */
+  showSearch: boolean;
+  /** Viewer only: category buttons above the map that filter the locations. */
+  showCategoryFilter: boolean;
   clickToLoad: boolean;
   /** Viewer only: group nearby markers into clickable clusters. */
   cluster: boolean;

@@ -87,6 +87,22 @@ final class ViewportSettingsTest extends TestCase
         }
     }
 
+    public function testSearchFlagDefaultsOnForStoredMapsAndIsValidated(): void
+    {
+        self::assertTrue(MapSettings::fromArray(['showList' => false])->showSearch);
+        self::assertFalse(MapSettings::fromArray(['showSearch' => false])->toArray()['showSearch']);
+        $this->expectException(ValidationException::class);
+        MapSettings::fromArray(['showSearch' => 'yes']);
+    }
+
+    public function testCategoryFilterFlagDefaultsOnForStoredMapsAndIsValidated(): void
+    {
+        self::assertTrue(MapSettings::fromArray(['showSearch' => false])->showCategoryFilter);
+        self::assertFalse(MapSettings::fromArray(['showCategoryFilter' => false])->toArray()['showCategoryFilter']);
+        $this->expectException(ValidationException::class);
+        MapSettings::fromArray(['showCategoryFilter' => 'yes']);
+    }
+
     public function testClusterFlagDefaultsOnAndIsValidated(): void
     {
         self::assertTrue(MapSettings::default()->cluster);

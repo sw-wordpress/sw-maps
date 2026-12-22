@@ -9,10 +9,8 @@ test.use({ storageState: authFile('administrator') });
 
 const tool = (page: Page, name: string) => page.locator(`[data-test="tool-${name}"]`);
 
-async function openEditorFor(page: Page, title: string): Promise<number> {
-  await openAdmin(page, '#/maps', (p) => p.locator('input[data-test="new-title"]'));
-  const field = page.locator('input[data-test="new-title"]');
-  await field.fill(title);
+async function openEditorFor(page: Page): Promise<number> {
+  await openAdmin(page, '#/maps', (p) => p.locator('[data-test="create"]'));
   await page.locator('[data-test="create"]').click();
   await expect(page.locator('.swmap-editor__canvas .ol-viewport')).toBeVisible();
   return Number(/maps\/(\d+)/.exec(page.url())?.[1]);
@@ -20,15 +18,15 @@ async function openEditorFor(page: Page, title: string): Promise<number> {
 
 test('create a map, place, move and publish a marker', async ({ page, baseURL }) => {
   await mockTiles(page, baseURL!);
-  const mapId = await openEditorFor(page, 'E2E Marker');
+  const mapId = await openEditorFor(page);
   const canvas = page.locator('.swmap-editor__canvas .ol-viewport');
 
   await tool(page, 'point').click();
   await canvas.click();
   await expect(page.locator('[data-test="feature-item"]')).toHaveCount(1);
   await expect(page.locator('[data-test="dirty"]')).toBeVisible();
-  await page.locator('input[data-test="title"]').fill('Mein Marker');
-  await page.locator('input[data-test="title"]').press('Tab');
+  await page.locator('[data-test="feature-form"] input[data-test="title"]').fill('Mein Marker');
+  await page.locator('[data-test="feature-form"] input[data-test="title"]').press('Tab');
 
   const api = await WpApi.fromPage(page);
   expect(await api.layers(mapId)).toHaveLength(0); // nothing is saved before the explicit save
@@ -90,7 +88,7 @@ test('undo and redo revert local changes and unsaved changes are guarded', async
   baseURL,
 }) => {
   await mockTiles(page, baseURL!);
-  await openEditorFor(page, 'E2E Undo');
+  await openEditorFor(page);
   await tool(page, 'point').click();
   // Locator click: waits until the canvas is stable (the editor layout still settles after the first paint).
   await page.locator('.swmap-editor__canvas .ol-viewport').click({ position: { x: 100, y: 100 } });
@@ -113,7 +111,7 @@ test('undo and redo revert local changes and unsaved changes are guarded', async
 
 test('mobile preview narrows the canvas', async ({ page, baseURL }) => {
   await mockTiles(page, baseURL!);
-  await openEditorFor(page, 'E2E Mobile');
+  await openEditorFor(page);
   const wide = (await page.locator('.swmap-editor__canvas').boundingBox())!.width;
   await page.locator('[data-test="preview-toggle"] button').nth(1).click();
   await expect

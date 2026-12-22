@@ -5,7 +5,6 @@ test('create, edit and delete maps without WordPress', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/#/maps');
   await expect(page.getByText('No maps yet.')).toBeVisible();
-  await page.locator('input[data-test="new-title"]').fill('Mock map');
   await page.locator('[data-test="create"]').click();
   await expect(page.locator('.swmap-editor__canvas .ol-viewport')).toBeVisible();
   await page.locator('a', { hasText: 'All maps' }).click();
@@ -24,7 +23,6 @@ test('create, edit and delete maps without WordPress', async ({ page }) => {
 test('place a marker, save and see it in the layer panel', async ({ page }) => {
   const api = await mockApi(page);
   await page.goto('/#/maps');
-  await page.locator('input[data-test="new-title"]').fill('Marker map');
   await page.locator('[data-test="create"]').click();
   const canvas = page.locator('.swmap-editor__canvas');
   await expect(canvas.locator('.ol-viewport')).toBeVisible();
@@ -32,8 +30,8 @@ test('place a marker, save and see it in the layer panel', async ({ page }) => {
   await page.locator('[data-test="tool-point"]').click();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('[data-test="feature-item"]')).toHaveCount(1);
-  await page.locator('input[data-test="title"]').fill('Treffpunkt');
-  await page.locator('input[data-test="title"]').blur();
+  await page.locator('[data-test="feature-form"] input[data-test="title"]').fill('Treffpunkt');
+  await page.locator('[data-test="feature-form"] input[data-test="title"]').blur();
   await page.locator('[data-test="save"]').click();
   await expect(page.locator('[data-test="dirty"]')).toHaveCount(0);
   expect(api.state.features).toHaveLength(1);

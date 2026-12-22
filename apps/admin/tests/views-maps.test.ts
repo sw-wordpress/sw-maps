@@ -63,11 +63,10 @@ describe('MapsView', () => {
 
   it('creates a map and opens the editor', async () => {
     const w = await mountMaps();
-    expect(w.find('[data-test=create]').attributes('disabled')).toBeDefined();
-    await w.find('input[data-test=new-title]').setValue('  Wanderwege ');
+    expect(w.find('[data-test=create]').attributes('disabled')).toBeUndefined();
     await w.find('[data-test=create]').trigger('click');
     await flushPromises();
-    expect(api.maps.create).toHaveBeenCalledWith({ title: 'Wanderwege' });
+    expect(api.maps.create).toHaveBeenCalledWith({ title: 'New map' });
     expect(router.currentRoute.value.path).toBe('/maps/5');
   });
 
@@ -76,8 +75,7 @@ describe('MapsView', () => {
       new ApiError('swmap_invalid_param', 'Invalid input.', 400) as never,
     );
     const w = await mountMaps();
-    await w.find('input[data-test=new-title]').setValue('X');
-    await w.find('input[data-test=new-title]').trigger('keyup.enter');
+    await w.find('[data-test=create]').trigger('click');
     await flushPromises();
     expect(notifier.error).toHaveBeenCalled();
     expect(router.currentRoute.value.path).toBe('/');

@@ -81,6 +81,26 @@ describe('buildFilterBar', () => {
     expect(onChange).toHaveBeenCalledTimes(3);
   });
 
+  it('omits the search field when it is switched off, but keeps the category legend', () => {
+    const data = dataWithCategories(3);
+    data.settings = { ...data.settings, showSearch: false };
+    const bar = buildFilterBar(document, data, vi.fn())!;
+    expect(bar.element.querySelector('input[type=search]')).toBeNull();
+    expect(bar.element.querySelector('.swmap__legend')).not.toBeNull();
+    data.categories = [];
+    expect(buildFilterBar(document, data, vi.fn())).toBeNull();
+  });
+
+  it('omits the category legend when it is switched off, but keeps the search field', () => {
+    const data = dataWithCategories(3);
+    data.settings = { ...data.settings, showCategoryFilter: false };
+    const bar = buildFilterBar(document, data, vi.fn())!;
+    expect(bar.element.querySelector('.swmap__legend')).toBeNull();
+    expect(bar.element.querySelector('input[type=search]')).not.toBeNull();
+    data.settings.showSearch = false;
+    expect(buildFilterBar(document, data, vi.fn())).toBeNull();
+  });
+
   it('offers only the search field when no categories exist', () => {
     const data = dataWithCategories(3);
     data.categories = [];

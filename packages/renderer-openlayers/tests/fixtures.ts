@@ -55,6 +55,8 @@ export function makeData(overrides: Partial<MapRenderData> = {}): MapRenderData 
       fullscreen: true,
       scale: true,
       showList: true,
+      showSearch: true,
+      showCategoryFilter: true,
       clickToLoad: false,
       cluster: false,
       ajax: false,

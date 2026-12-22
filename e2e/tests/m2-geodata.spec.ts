@@ -354,11 +354,37 @@ test('visitors filter the list and the map by category and search, and groups cl
   await view.locator('.swmap__search').fill('');
   await expect(view.locator('.swmap__list li:not([hidden])')).toHaveCount(7);
 
+  // Theme rules for bare elements must not make the controls unreadable (white text on white chips).
+  const theme = await view.addStyleTag({
+    content: `button, input, span, p { color: #fff; background: #fff; text-transform: uppercase; }
+      body .swmap button:hover { color: #fff; background: #fff; }`,
+  });
+  for (const selector of ['.swmap__chip', '.swmap__chip span', '.swmap__search']) {
+    await expect(view.locator(selector).first()).toHaveCSS('color', 'rgb(34, 34, 34)');
+  }
+  await expect(chip.locator('span')).toHaveCSS('text-transform', 'none');
+  await expect(chip.locator('span')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await chip.hover();
+  await expect(chip).toHaveCSS('color', 'rgb(34, 34, 34)');
+  await expect(chip).toHaveCSS('background-color', 'rgb(238, 244, 251)');
+  await view.screenshot({ path: 'screenshots/hostile-theme.png' });
+  await theme.evaluate((node) => (node as Element).remove());
+
   // The six huts form one cluster; clicking it zooms in (the scale line changes).
   const scale = view.locator('.ol-scale-line-inner');
   const before = await scale.innerText();
   await view.locator('.swmap .ol-viewport').click();
   await expect.poll(async () => scale.innerText()).not.toBe(before);
+
+  await api.updateMap(id, { settings: { showSearch: false } });
+  await view.goto(url);
+  await expect(view.locator('.swmap')).toHaveAttribute('data-state', 'ready');
+  await expect(view.locator('.swmap__chip')).toHaveCount(2);
+  await expect(view.locator('.swmap__search')).toHaveCount(0);
+  await api.updateMap(id, { settings: { showSearch: true, showCategoryFilter: false } });
+  await view.goto(url);
+  await expect(view.locator('.swmap__search')).toBeVisible();
+  await expect(view.locator('.swmap__chip')).toHaveCount(0);
   await visitor.close();
 });
 

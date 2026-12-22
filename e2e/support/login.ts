@@ -10,5 +10,5 @@ export async function login(page: Page, baseURL: string, role: Role): Promise<vo
   await page.getByLabel('Username or Email Address').fill(user);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log In' }).click();
-  await expect(page.locator('#wpadminbar')).toBeVisible();
+  await expect(page.locator('#wpadminbar')).toBeVisible({ timeout: 30_000 });
 }

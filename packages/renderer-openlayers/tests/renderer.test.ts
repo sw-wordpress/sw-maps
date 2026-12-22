@@ -603,6 +603,27 @@ describe('EditableOpenLayersRenderer', () => {
     expect((drawn[0]?.coordinates as number[])[0]).toBeCloseTo(8.41, 6);
   });
 
+  it('keeps the selection when the late single click of a finished drawing arrives', () => {
+    const r = editor();
+    const selected: Array<number | null> = [];
+    r.setTool('point');
+    const feature = new Feature({ geometry: new Point(fromLonLat([8.41, 49.01])) });
+    const click = (timeStamp: number) =>
+      (r as unknown as { onMapClick(e: unknown): void }).onMapClick({
+        pixel: [0, 0],
+        originalEvent: { timeStamp },
+      });
+    const pointerDown = performance.now();
+    (r as unknown as Internals).draw?.dispatchEvent(new DrawEvent('drawend', feature));
+    r.setTool('select');
+    r.selectFeature(1);
+    r.on('select', (id) => selected.push(id));
+    click(pointerDown);
+    expect(selected).toEqual([]);
+    click(performance.now() + 1);
+    expect(selected).toEqual([null]);
+  });
+
   it('reports moved features with their id', () => {
     const r = editor();
     const moved: Array<{ id: number; geometry: { coordinates: unknown } }> = [];

@@ -61,6 +61,8 @@ export function makeMap(overrides: Partial<MapData> = {}): MapData {
       fullscreen: true,
       scale: true,
       showList: true,
+      showSearch: true,
+      showCategoryFilter: true,
       clickToLoad: false,
       cluster: true,
       ajax: false,

@@ -25,7 +25,6 @@ const canPublish = hasCapability(getConfig(), 'swmap_publish_maps');
 const canExport = hasCapability(getConfig(), 'swmap_manage_imports');
 const packageInput = ref<HTMLInputElement | null>(null);
 
-const newTitle = ref('');
 const creating = ref(false);
 const deleting = ref<MapData | null>(null);
 const confirmOpen = ref(false);
@@ -77,12 +76,10 @@ watch(
 );
 
 async function create(): Promise<void> {
-  const title = newTitle.value.trim();
-  if (title === '') return;
+  const title = t('maps.new');
   creating.value = true;
   try {
     const map = await maps.create(title);
-    newTitle.value = '';
     notify.success(t('maps.created'));
     await router.push({ name: 'editor', params: { id: map.id } });
   } catch (error) {
@@ -146,15 +143,6 @@ const columns = computed(() => [
 <template>
   <div>
     <PageHeader :title="t('nav.maps')">
-      <q-input
-        v-model="newTitle"
-        dense
-        outlined
-        :label="t('maps.title')"
-        style="min-width: 220px"
-        data-test="new-title"
-        @keyup.enter="create"
-      />
       <template v-if="canExport">
         <q-btn
           outline
@@ -181,7 +169,6 @@ const columns = computed(() => [
         icon="r_add"
         :label="t('maps.new')"
         :loading="creating"
-        :disable="newTitle.trim() === ''"
         data-test="create"
         @click="create"
       />

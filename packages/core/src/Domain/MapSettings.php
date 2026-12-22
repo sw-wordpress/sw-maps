@@ -22,6 +22,8 @@ final class MapSettings
         public readonly bool $fullscreen,
         public readonly bool $scale,
         public readonly bool $showList,
+        public readonly bool $showSearch,
+        public readonly bool $showCategoryFilter,
         public readonly bool $clickToLoad,
         public readonly bool $cluster,
         public readonly bool $ajax,
@@ -44,10 +46,10 @@ final class MapSettings
 
     public static function default(): self
     {
-        return new self(400, null, false, true, true, true, true, true, true, false, true, false, null);
+        return new self(400, null, false, true, true, true, true, true, true, true, true, false, true, false, null);
     }
 
-    private const BOOLEANS = ['scrollZoom', 'touch', 'drag', 'zoomControls', 'fullscreen', 'scale', 'showList', 'clickToLoad', 'cluster', 'ajax'];
+    private const BOOLEANS = ['scrollZoom', 'touch', 'drag', 'zoomControls', 'fullscreen', 'scale', 'showList', 'showSearch', 'showCategoryFilter', 'clickToLoad', 'cluster', 'ajax'];
 
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data, ?self $base = null): self
@@ -95,6 +97,8 @@ final class MapSettings
             $flags['fullscreen'],
             $flags['scale'],
             $flags['showList'],
+            $flags['showSearch'],
+            $flags['showCategoryFilter'],
             $flags['clickToLoad'],
             $flags['cluster'],
             $flags['ajax'],
@@ -115,6 +119,8 @@ final class MapSettings
             'fullscreen' => $this->fullscreen,
             'scale' => $this->scale,
             'showList' => $this->showList,
+            'showSearch' => $this->showSearch,
+            'showCategoryFilter' => $this->showCategoryFilter,
             'clickToLoad' => $this->clickToLoad,
             'cluster' => $this->cluster,
             'ajax' => $this->ajax,
