@@ -23,7 +23,7 @@ jobs:
       SWMAPS_TEST_DB_PASSWORD: wordpress-test
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+    - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
       with:
         php-version: '8.2'
         extensions: mysqli, pdo_mysql, mbstring, zip, gd, curl, sodium
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+    - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
       with:
         php-version: '8.2'
         extensions: mbstring, zip, pdo_mysql, sodium
@@ -174,7 +174,7 @@ jobs:
         test -s coverage/clover.xml
         test -s coverage/lcov.info
     - name: Analyze code and import coverage
-      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
       with:
         args: -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
       env:
